@@ -1,0 +1,1731 @@
+[
+  {
+    "id": 1,
+    "title": "Microsoft Fabric a OneLake",
+    "short": "Fabric",
+    "group": "Základy",
+    "summary": "Fabric je cloudová platforma typu SaaS, která spojuje ukládání dat, integraci, zpracování, analytiku a správu přístupu. Výpočetní nástroje mohou pracovat nad společným OneLake. Workspace organizuje objekty, capacity poskytuje výpočetní výkon a tenant určuje organizační hranice. Každý nástroj má vlastní účel: Data Factory orchestruje, Data Engineering transformuje, Warehouse podporuje analytické SQL a Power BI zajišťuje reporty.",
+    "concepts": [
+      {
+        "term": "OneLake",
+        "definition": "Jednotné logické úložiště organizace založené na ADLS Gen2. Různé nástroje mohou využít stejná data bez dalších úplných kopií.",
+        "related": [
+          2,
+          4,
+          7
+        ]
+      },
+      {
+        "term": "Workspace",
+        "definition": "Pracovní prostor obsahující lakehouse, notebooky, pipelines a další objekty. Přístup určují role a oprávnění.",
+        "related": [
+          2,
+          10,
+          11
+        ]
+      },
+      {
+        "term": "Capacity",
+        "definition": "Sdílený fond výpočetních prostředků. Jedna kapacita může obsluhovat více pracovních prostorů.",
+        "related": [
+          12
+        ]
+      },
+      {
+        "term": "Shortcut",
+        "definition": "Logický odkaz na data v podporovaném interním nebo externím umístění. Nejde o samostatnou záložní kopii.",
+        "related": [
+          2,
+          4,
+          10
+        ]
+      }
+    ],
+    "example": "Ve fiktivním dopravním systému je CSV s pozorováními uložené v OneLake. Notebook jej převede na připravenou tabulku, pipeline řídí spuštění notebooku a Power BI zobrazuje průměrné zpoždění. Čtyři pojmy, čtyři různé úkoly.",
+    "steps": [
+      "Na domovské stránce Fabric najdi jednotlivé oblasti Data Factory, Data Engineering, Real-Time Intelligence a Power BI.",
+      "V nabídce Workspaces otevři ukázkový pracovní prostor a prohlédni typy objektů.",
+      "V OneLake catalog najdi lakehouse a jeho popis; katalog není nástrojem pro udělování všech oprávnění.",
+      "Pokud máš příslušnou roli, zjisti přiřazenou kapacitu v nastavení workspace nebo v Capacity Metrics."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/training/wwl/introduction-end-analytics-use-microsoft-fabric/media/onelake-catalog.png",
+      "source": "https://learn.microsoft.com/en-us/training/modules/introduction-end-analytics-use-microsoft-fabric/4-use-fabric",
+      "caption": "OneLake catalog: hledání a prohlížení dostupných datových objektů. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/introduction-end-analytics-use-microsoft-fabric/2-explore-analytics-fabric",
+        "label": "Fabric a OneLake"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/introduction-end-analytics-use-microsoft-fabric/3-data-team",
+        "label": "Role datového týmu"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/introduction-end-analytics-use-microsoft-fabric/4-use-fabric",
+        "label": "Použití Fabric"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-gb/training/modules/administer-fabric/2-fabric-architecture",
+        "label": "Architektura a pojmy"
+      }
+    ],
+    "quiz": {
+      "question": "Co určuje pořadí spuštění kopírování a notebooku?",
+      "choices": [
+        "OneLake",
+        "Pipeline",
+        "Tenant"
+      ],
+      "answer": 1,
+      "explanation": "Pipeline stanovuje pořadí aktivit; OneLake ukládá data a tenant určuje organizační kontext."
+    },
+    "pitfall": "Jednotná platforma neznamená jeden výpočetní nástroj, nulovou spotřebu kapacity ani stejná oprávnění.",
+    "related": [
+      2,
+      4,
+      8,
+      10,
+      12
+    ],
+    "gallery": [
+      {
+        "url": "workspace.jpg",
+        "caption": "Pracovní prostor: vyberte položku typu Lakehouse, pod níž se nachází SQL analytics endpoint.",
+        "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      }
+    ]
+  },
+  {
+    "id": 2,
+    "title": "Lakehouse: soubory, tabulky a SQL endpoint",
+    "short": "Lakehouse",
+    "group": "Základy",
+    "summary": "Lakehouse propojuje souborové úložiště s tabulkovou analytikou. Oblast Files může obsahovat CSV, JSON, Parquet a další formáty; Tables zobrazuje rozpoznané Delta tabulky. SQL analytics endpoint umožňuje T-SQL čtení, například SELECT, JOIN a GROUP BY, správu podporovaných pohledů a oprávnění. Přes tento endpoint nelze měnit základní Delta tabulky. Pro zápis se používá jiný podporovaný nástroj.",
+    "concepts": [
+      {
+        "term": "Files",
+        "definition": "Oblast libovolných souborů. Samotné uložení CSV do Files nevytvoří tabulku.",
+        "related": [
+          4,
+          6
+        ]
+      },
+      {
+        "term": "Tables",
+        "definition": "Spravované nebo rozpoznané Delta tabulky určené k tabulkovým dotazům.",
+        "related": [
+          7,
+          3
+        ]
+      },
+      {
+        "term": "SQL analytics endpoint",
+        "definition": "Rozhraní T-SQL pro čtení tabulek lakehouse a podporované SQL objekty. Není cestou k přímému zápisu dat.",
+        "related": [
+          10,
+          14,
+          17
+        ]
+      },
+      {
+        "term": "Direct Lake",
+        "definition": "Režim sémantického modelu, který pracuje s podporovanými tabulkami OneLake bez běžné kopie Import.",
+        "related": [
+          14
+        ]
+      }
+    ],
+    "example": "Soubor observations.csv je ve Files. Notebook převede delay_seconds na číslo a vytvoří Delta tabulku silver_observations. Analytik použije SELECT route_id, AVG(delay_seconds) FROM silver_observations GROUP BY route_id ve SQL endpointu. UPDATE základní tabulky tam nefunguje.",
+    "steps": [
+      "V pracovním prostoru otevři lakehouse; v Explorer rozbal Files a Tables.",
+      "Ve Files si prohlédni složku CSV, v Tables strukturu ukázkové Delta tabulky.",
+      "V přepínači vpravo nahoře zvol SQL analytics endpoint.",
+      "V New SQL query si prohlédni omezený SELECT. Nad reálnými daty nezkoušej měnící dotazy."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/training/wwl/get-started-lakehouses/media/explorer-modes.png",
+      "source": "https://learn.microsoft.com/en-us/training/modules/get-started-lakehouses/3-work-lakehouse",
+      "caption": "Lakehouse Explorer: dva režimy pohledu. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/get-started-lakehouses/2-fabric-lakehouse",
+        "label": "Architektura Lakehouse"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/get-started-lakehouses/3-work-lakehouse",
+        "label": "Načítání a transformace"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/get-started-lakehouses/4-explore-data-lakehouse",
+        "label": "SQL, Spark a analytika"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/describe-medallion-architecture/4-query-report-data",
+        "label": "Gold pro reporting"
+      }
+    ],
+    "quiz": {
+      "question": "Lze provést UPDATE Delta tabulky lakehouse přes její SQL analytics endpoint?",
+      "choices": [
+        "Ano, libovolným UPDATE",
+        "Ne, základní data lze číst",
+        "Ano, pokud přejmenujeme CSV"
+      ],
+      "answer": 1,
+      "explanation": "Endpoint slouží ke čtení dat a práci s podporovanými SQL objekty. Zápis zajišťuje jiný nástroj."
+    },
+    "pitfall": "SQL analytics endpoint, Spark SQL a Fabric Warehouse poskytují odlišné možnosti. Omezení jednoho neplatí pro všechna SQL rozhraní.",
+    "related": [
+      1,
+      3,
+      6,
+      7,
+      10,
+      14,
+      17
+    ],
+    "gallery": [
+      {
+        "url": "files-tables.jpg",
+        "caption": "V levém panelu Explorer najdete Files a Tables. Jsou to odlišné způsoby práce s daty.",
+        "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      },
+      {
+        "url": "payment-fields.jpg",
+        "caption": "Notebook → Datové položky → OneLake → Tables → dbo → bronze_platba. Výřez ukazuje názvy sloupců, ne uložené záznamy.",
+        "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "title": "Medallion: Bronze, Silver a Gold",
+    "short": "Medallion",
+    "group": "Základy",
+    "summary": "Medallion architecture postupně zvyšuje kvalitu a využitelnost dat. Bronze uchovává zdroj s minimem změn a informací o původu. Silver sjednocuje typy a číselníky, řeší duplicity a chyby, kontroluje klíče a spojuje zdroje. Gold zpřístupňuje data pro konkrétní analytické otázky, například faktové tabulky, dimenze a ukazatele. Vrstvy jsou logické a lze je realizovat schématy, lakehouse nebo samostatnými workspace.",
+    "concepts": [
+      {
+        "term": "Bronze",
+        "definition": "Zdrojové soubory nebo tabulky s kontextem načtení. Umožňuje dohledat vstup a zpracovat jej znovu.",
+        "related": [
+          4,
+          7,
+          9
+        ]
+      },
+      {
+        "term": "Silver",
+        "definition": "Ověřená a sjednocená data vhodná k opakovanému použití. Pravidla kvality jsou explicitní.",
+        "related": [
+          6,
+          7,
+          10
+        ]
+      },
+      {
+        "term": "Gold",
+        "definition": "Analytické datové produkty přizpůsobené business otázkám; nejen agregace, ale i detailní fakta s dimenzemi.",
+        "related": [
+          14
+        ]
+      },
+      {
+        "term": "Lineage",
+        "definition": "Původ a závislosti dat. Pomáhá při hledání závady a posouzení dopadu změny.",
+        "related": [
+          10,
+          11
+        ]
+      }
+    ],
+    "example": "Bronze uchovává zpoždění jako řetězec '120' a původní čas. Silver převede zpoždění na celé sekundy, normalizuje čas a připojí číselník linek. Gold vypočítá průměrné zpoždění za linku a hodinu. Chybné záznamy řeší předem definovaná pravidla, nikoli náhodné smazání.",
+    "steps": [
+      "V ukázkovém workspace otevři lakehouse a najdi jednotlivé vrstvy ve schématech nebo samostatných objektech.",
+      "Porovnej strukturu zdrojové a připravené tabulky bez zobrazování soukromých údajů.",
+      "V Lineage view sleduj vztahy mezi zdrojem, notebookem, tabulkou a sémantickým modelem.",
+      "Porovnej definici analytického ukazatele s klíči a atributy Silver."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/training/wwl/describe-medallion-architecture/media/lakehouse-schemas.png",
+      "source": "https://learn.microsoft.com/en-us/training/modules/describe-medallion-architecture/3-implement-medallion-archecture-fabric",
+      "caption": "Příklad vrstev Bronze, Silver a Gold jako schémat v Tables. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/describe-medallion-architecture/2-describe-medallion-architecture",
+        "label": "Význam vrstev"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/describe-medallion-architecture/3-implement-medallion-archecture-fabric",
+        "label": "Implementace vrstev"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/describe-medallion-architecture/5-secure-govern",
+        "label": "Zabezpečení a governance"
+      }
+    ],
+    "quiz": {
+      "question": "Ve které vrstvě se obvykle sjednotí různé formáty data?",
+      "choices": [
+        "Gold",
+        "Silver",
+        "Pouze report"
+      ],
+      "answer": 1,
+      "explanation": "Silver standardizuje data pro opakované použití, Gold řeší konkrétní analytické potřeby."
+    },
+    "pitfall": "Prefixy názvů samy nezabezpečí data. Null nemusí být chyba; jeho význam určuje pravidlo. Nezahazuj zdrojové detaily bez důvodu.",
+    "related": [
+      2,
+      4,
+      7,
+      8,
+      10,
+      14
+    ],
+    "gallery": [
+      {
+        "url": "bronze-silver.jpg",
+        "caption": "V Exploreru jsou vidět názvy Bronze a historických Silver tabulek. Jejich přítomnost sama o sobě nedokazuje aktuální zpracování.",
+        "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      },
+      {
+        "url": "payment-contract.jpg",
+        "caption": "Ukázka mapování bronze_platba → silver_payment v datovém kontraktu. PK identifikuje platbu, FK odkazuje na pohledávku.",
+        "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      },
+      {
+        "url": "payment-notebook.jpg",
+        "caption": "Python notebook provádí kontroly kvality podle kontraktu; tento příklad nepoužívá Spark.",
+        "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      },
+      {
+        "url": "payment-relations.jpg",
+        "caption": "Vazba platba → pohledávka → kontrola; částky plateb a vratek se agregují odděleně, aby spojení nevynásobilo řádky.",
+        "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      }
+    ]
+  },
+  {
+    "id": 4,
+    "title": "Ingestion: výběr nástroje pro načítání dat",
+    "short": "Ingestion",
+    "group": "Integrace",
+    "summary": "Nejdřív rozhodni, zda potřebuješ vlastní kopii, vizuální transformaci, programový kód, orchestraci nebo téměř průběžnou repliku. Copy job řeší samostatné kopírování, Copy activity je krok pipeline. Shortcut odkazuje na existující data, Dataflow Gen2 využívá Power Query, mirroring průběžně replikuje podporované zdroje a Eventstream přijímá události.",
+    "concepts": [
+      {
+        "term": "ETL / ELT",
+        "definition": "ETL transformuje před načtením do cíle; ELT nejdřív načte data a následně transformuje uvnitř platformy.",
+        "related": [
+          3,
+          5,
+          6
+        ]
+      },
+      {
+        "term": "Full load / incremental load",
+        "definition": "Úplné načtení čte celý výběr. Přírůstkové zpracování využívá kontrolní bod či jiné známky změny. CDC zachycuje podporované změny včetně odstranění.",
+        "related": [
+          7,
+          8,
+          9
+        ]
+      },
+      {
+        "term": "Copy job / Copy activity",
+        "definition": "Job je samostatný scénář kopírování; activity je krok řízené sekvence pipeline.",
+        "related": [
+          8
+        ]
+      },
+      {
+        "term": "Mirroring a Shortcut",
+        "definition": "Replika udržuje vlastní analytickou kopii; odkaz zpřístupňuje existující umístění.",
+        "related": [
+          1,
+          9,
+          15
+        ]
+      }
+    ],
+    "example": "Prodeje načítáme denně do Bronze podle updated_at s ochranou proti pozdním změnám. Po úspěchu kopírování pipeline spustí kontrolu a transformaci. Pro živou analytiku externí podporované databáze lze zvážit mirroring.",
+    "steps": [
+      "V Data Factory otevři nabídku Create a porovnej Copy job, Data pipeline a Dataflow Gen2.",
+      "V ukázkové Copy activity prozkoumej Source, Destination a Mapping.",
+      "V Lakehouse Explorer najdi New shortcut; porovnej odkaz a vlastní kopii.",
+      "V Monitor zkontroluj stav existující operace, nespouštěj další zdroje ve sdílené školní kapacitě."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/fabric/data-factory/media/copy-data-activity/choose-data-source.png",
+      "source": "https://learn.microsoft.com/en-us/fabric/data-factory/copy-data-activity",
+      "caption": "Copy assistant: výběr zdroje pro přenos dat. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/en-us/fabric/data-factory/decision-guide-data-movement",
+        "label": "Průvodce volbou způsobu přenosu"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/get-started-lakehouses/3-work-lakehouse",
+        "label": "Způsoby načítání a shortcuts"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/fabric/mirroring/overview",
+        "label": "Základy mirroring"
+      }
+    ],
+    "quiz": {
+      "question": "Potřebujeme kopírovat data a po úspěchu spouštět notebook. Co použít?",
+      "choices": [
+        "Pouze shortcut",
+        "Pipeline s Copy activity",
+        "Direct Lake"
+      ],
+      "answer": 1,
+      "explanation": "Copy activity je řízený krok pipeline; shortcut nekopíruje data a Direct Lake neřídí spuštění."
+    },
+    "pitfall": "Append při opakovaném běhu může vytvořit duplicity. CDC není synonymum pro jednoduchý filtr podle času.",
+    "related": [
+      1,
+      3,
+      5,
+      7,
+      8,
+      9,
+      15
+    ]
+  },
+  {
+    "id": 5,
+    "title": "Dataflow Gen2 a Power Query",
+    "short": "Dataflow Gen2",
+    "group": "Integrace",
+    "summary": "Dataflow Gen2 umožňuje vizuální cloudovou transformaci tabulkových dat v Power Query. Připojíš zdroj, sestavíš Applied steps, zvolíš datové typy, filtry, spojení a cíl. Kroky vyjadřuje jazyk M. Náhled není důkazem, že refresh úspěšně zpracoval všechna data. Pipeline může datový tok spustit jako vlastní aktivitu.",
+    "concepts": [
+      {
+        "term": "Applied steps / M",
+        "definition": "Posloupnost operací Power Query v jazyce M. Kontroluj pořadí, význam a výsledek každého kroku.",
+        "related": [
+          4,
+          6,
+          13
+        ]
+      },
+      {
+        "term": "Merge / Append",
+        "definition": "Merge spojuje tabulky podle klíče; Append přidává řádky z kompatibilních tabulek.",
+        "related": [
+          3,
+          14
+        ]
+      },
+      {
+        "term": "Query folding",
+        "definition": "Přenesení podporovaných transformací na zdroj. Závisí na konektoru a typu operací.",
+        "related": [
+          12
+        ]
+      },
+      {
+        "term": "Data destination / refresh",
+        "definition": "Cílové umístění výsledku a jeho skutečné zpracování či zápis.",
+        "related": [
+          2,
+          8,
+          11
+        ]
+      }
+    ],
+    "example": "Ze dvou CSV vyber záznamy s route_id, zpoždění převeď na čísla, měsíce spoj pomocí Append a připoj číselník pomocí Merge. Pokud má číselník opakované klíče, Merge může rozmnožit řádky. Ověř kardinalitu.",
+    "steps": [
+      "V ukázkové Data Factory zvol New Dataflow Gen2.",
+      "Get data → vyber ukázkový zdroj → otevři Power Query editor.",
+      "V Home / Transform vyzkoušej typy, filtry a Merge Queries; vpravo sleduj Applied steps, případně Advanced editor.",
+      "Prohlédni Data destination a postup publikace/refresh v dokumentaci. V omezené školní kapacitě tento nástroj nepouštěj bez povolení."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/training/wwl/use-dataflow-gen-2-fabric/media/power-query-online-overview.png",
+      "source": "https://learn.microsoft.com/en-us/training/modules/use-dataflow-gen-2-fabric/3-explore-dataflows-gen-2",
+      "caption": "Power Query editor: nabídka transformací, náhled dat a Applied steps. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/use-dataflow-gen-2-fabric/2-dataflows-gen-2",
+        "label": "Účel Dataflow"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/use-dataflow-gen-2-fabric/3-explore-dataflows-gen-2",
+        "label": "Rozhraní a transformace"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/use-dataflow-gen-2-fabric/4-dataflow-pipeline",
+        "label": "Integrace s pipeline"
+      }
+    ],
+    "quiz": {
+      "question": "Která operace přidá řádky druhého CSV se stejnou strukturou?",
+      "choices": [
+        "Merge",
+        "Append",
+        "Group by"
+      ],
+      "answer": 1,
+      "explanation": "Append skládá řádky; Merge spojuje tabulky podle shodných klíčů."
+    },
+    "pitfall": "Náhled dat nemusí odpovídat plnému refresh. Dataflow nenahrazuje celou orchestraci pipeline.",
+    "related": [
+      3,
+      4,
+      6,
+      8,
+      12,
+      13
+    ]
+  },
+  {
+    "id": 6,
+    "title": "Spark, DataFrame a Spark SQL",
+    "short": "Apache Spark",
+    "group": "Zpracování",
+    "summary": "Spark je engine distribuovaného zpracování. Driver koordinuje běh, executors provádějí úlohy nad partitions. Notebook popisuje transformace, Spark sestavuje plán. DataFrame je tabulkové zobrazení dat se schématem. Transformations jsou vyhodnocovány líně, actions vyvolají výpočet. Spark SQL používá SQL syntax, ale není totéž jako read-only SQL analytics endpoint.",
+    "concepts": [
+      {
+        "term": "Spark pool / Environment",
+        "definition": "Konfigurace výpočetních prostředků, runtime a knihoven, nikoliv vlastní úložiště.",
+        "related": [
+          1,
+          12
+        ]
+      },
+      {
+        "term": "DataFrame",
+        "definition": "Distribuovaná tabulka s definovaným schématem. Partitions ovlivňují paralelismus a přesuny dat.",
+        "related": [
+          2,
+          7
+        ]
+      },
+      {
+        "term": "Transformations / actions",
+        "definition": "filter, select a groupBy popisují transformace; count, show a write vyvolávají výpočet.",
+        "related": [
+          7,
+          12
+        ]
+      },
+      {
+        "term": "Spark SQL",
+        "definition": "SQL spuštěné prostřednictvím Spark, včetně dočasných views. Liší se od T-SQL endpointu.",
+        "related": [
+          2,
+          14
+        ]
+      }
+    ],
+    "example": "df = spark.read.option('header', True).csv('Files/study/events.csv'); clean = df.filter('route_id IS NOT NULL').select('route_id','delay_seconds'); clean.show(). Poslední volání spustí výpočet. Pro skutečné zpracování nejprve explicitně stanov typy a pravidla chyb.",
+    "steps": [
+      "V samostatném ukázkovém kontextu prohlédni Data Engineering → Notebook, runtime a připojený lakehouse.",
+      "V Explorer najdi možnost vložit příklad čtení CSV nebo tabulky.",
+      "Porovnej buňky s načtením, filter a action. Spark SQL může používat samostatný jazyk buňky nebo spark.sql.",
+      "Po cvičení ukonči session. V univerzitní semestrální práci Spark nespouštěj."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/training/wwl/use-apache-spark-work-files-lakehouse/media/notebook.png",
+      "source": "https://learn.microsoft.com/en-us/training/modules/use-apache-spark-work-files-lakehouse/3-spark-code",
+      "caption": "Notebook: prostředí pro vytvoření a spuštění jednotlivých buněk kódu. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/use-apache-spark-work-files-lakehouse/2-spark",
+        "label": "Pool, environment a běh"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/use-apache-spark-work-files-lakehouse/3-spark-code",
+        "label": "Způsoby spuštění"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/use-apache-spark-work-files-lakehouse/4-dataframe",
+        "label": "DataFrame, schema a partitioning"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/use-apache-spark-work-files-lakehouse/5-spark-sql",
+        "label": "Spark SQL a views"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/use-apache-spark-work-files-lakehouse/6-visualize-data",
+        "label": "Vizualizace"
+      }
+    ],
+    "quiz": {
+      "question": "Která operace obvykle vyvolá skutečný výpočet ve Spark?",
+      "choices": [
+        "filter bez action",
+        "count()",
+        "Pouhé přiřazení DataFrame"
+      ],
+      "answer": 1,
+      "explanation": "Transformations jsou líné, count() vyžaduje spočítat výsledek."
+    },
+    "pitfall": "Spark není OneLake. Velký počet malých partitions a shuffle mohou zvýšit náklady; jde o teorii, ne povolení Spark ve škole.",
+    "related": [
+      2,
+      3,
+      5,
+      7,
+      8,
+      12
+    ],
+    "gallery": [
+      {
+        "url": "payment-notebook.jpg",
+        "caption": "Školní příklad běžného Python notebooku bez Sparku. Notebook je prostředí pro kód, Spark je jeden z možných výpočetních nástrojů.",
+        "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "title": "Delta Lake: transakce nad Parquet",
+    "short": "Delta Lake",
+    "group": "Zpracování",
+    "summary": "Delta Lake kombinuje datové soubory Parquet s transakčním logem _delta_log. Log definuje konzistentní snímky tabulky. ACID znamená atomicity, consistency, isolation a durability. Delta podporuje verze, schema enforcement, MERGE a time travel, dokud jsou dostupná potřebná data. OPTIMIZE zlepšuje rozložení souborů; VACUUM odstraňuje staré soubory a může omezit historické čtení.",
+    "concepts": [
+      {
+        "term": "Parquet + _delta_log",
+        "definition": "Sloupcové soubory obsahují data, transakční log popisuje změny stavu a verzí tabulky.",
+        "related": [
+          2,
+          6
+        ]
+      },
+      {
+        "term": "Managed / external table",
+        "definition": "Liší se vlastnictvím životního cyklu fyzických dat. Před DROP vždy ověř důsledky.",
+        "related": [
+          2,
+          10
+        ]
+      },
+      {
+        "term": "MERGE / time travel",
+        "definition": "MERGE porovnává řádky podle klíčů pro upsert; time travel čte zvolenou historickou verzi, pokud existují potřebné soubory.",
+        "related": [
+          3,
+          4,
+          11
+        ]
+      },
+      {
+        "term": "OPTIMIZE / VACUUM",
+        "definition": "Compaction sjednocuje malé soubory; VACUUM fyzicky odstraňuje staré neaktivní soubory.",
+        "related": [
+          12
+        ]
+      }
+    ],
+    "example": "Verze 1 má tři jízdy. MERGE ve verzi 2 změní zpoždění jedné jízdy a přidá čtvrtou. Historický SELECT umožňuje srovnání, dokud existuje log i příslušné Parquet soubory. VACUUM může tuto možnost odstranit.",
+    "steps": [
+      "V Explorer zvol Delta tabulku a prohlédni schema a umístění.",
+      "V dokumentaci notebooku vyhledej DESCRIBE HISTORY a VERSION AS OF; nejde o univerzální možnosti SQL endpointu.",
+      "Porovnej ukázky append, overwrite a MERGE, aniž bys měnil reálná data.",
+      "Před VACUUM zkontroluj pravidla a retention. Ve školním projektu neexperimentuj s odstraňováním historie."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/training/wwl/work-delta-lake-tables-fabric/media/delta-table.png",
+      "source": "https://learn.microsoft.com/en-us/training/modules/work-delta-lake-tables-fabric/2-understand-delta-lake",
+      "caption": "Lakehouse Explorer: zobrazení Delta tabulky salesorders. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/work-delta-lake-tables-fabric/2-understand-delta-lake",
+        "label": "Delta a ACID"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/work-delta-lake-tables-fabric/3-create-delta-tables",
+        "label": "Vytvoření tabulek, managed/external"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/work-delta-lake-tables-fabric/4-work-delta-data",
+        "label": "Historie a práce s daty"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/work-delta-lake-tables-fabric/3b-optimize-delta-tables",
+        "label": "Optimalizace a VACUUM"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/fabric/data-engineering/delta-optimization-and-v-order",
+        "label": "Aktuální V-Order"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/work-delta-lake-tables-fabric/5-use-delta-lake-streaming-data",
+        "label": "Streaming"
+      }
+    ],
+    "quiz": {
+      "question": "Je historická verze vždy dostupná, když log existuje, ale staré Parquet soubory byly odstraněny?",
+      "choices": [
+        "Ano",
+        "Ne",
+        "Pouze z Power BI"
+      ],
+      "answer": 1,
+      "explanation": "Historický snímek potřebuje příslušné datové soubory, nikoliv jen záznam transakce."
+    },
+    "pitfall": "V-Order může zlepšit čtení za cenu práce při zápisu; výchozí nastavení se měnilo. Delta nezaručuje odstranění duplicit.",
+    "related": [
+      2,
+      3,
+      4,
+      6,
+      11,
+      12
+    ]
+  },
+  {
+    "id": 8,
+    "title": "Data Factory Pipeline: řízení a kontrola běhu",
+    "short": "Pipelines",
+    "group": "Integrace",
+    "summary": "Data pipeline popisuje sled aktivit. Copy přenáší data, Notebook spouští kód, Dataflow spouští vizuální transformace. Závislosti Success a Completion mají odlišný význam. ForEach opakuje kroky, If Condition vybírá větev. Parametry předávají datum, tabulku a režim, nikoliv otevřené hodnoty tajných údajů. Validate kontroluje konfiguraci, run vykonání; kvalitu potvrzují samostatné kontroly.",
+    "concepts": [
+      {
+        "term": "Activity / control flow",
+        "definition": "Jeden krok procesu a pravidla přechodu, včetně větvení, cyklů a paralelnosti.",
+        "related": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "term": "Parameters",
+        "definition": "Hodnoty předávané při spuštění, které umožňují opakované využití procesu.",
+        "related": [
+          11
+        ]
+      },
+      {
+        "term": "Schedule / trigger",
+        "definition": "Ruční, plánované či podporované událostní spuštění; význam má časové pásmo a období.",
+        "related": [
+          12,
+          15
+        ]
+      },
+      {
+        "term": "Retry / idempotence",
+        "definition": "Opakování po dočasné chybě; nový běh nesmí nepozorovaně vytvořit další kopii stejných dat.",
+        "related": [
+          7,
+          11
+        ]
+      }
+    ],
+    "example": "Copy sales_daily → kontrola počtu řádků → notebook Silver → při Success analytický krok. Pokud Copy selže, Failure vede na zpracování chyby. Závislost Completion může spustit další krok i po chybě.",
+    "steps": [
+      "Otevři existující ukázkovou Data pipeline.",
+      "Na canvas vyber Copy activity; prohlédni Source, Destination a Mapping.",
+      "Vyber šipku závislosti a její podmínku; porovnej Parameters a Settings.",
+      "V Monitor otevři run, detaily activity a chybu. Reálné pipeline nespouštěj mimo stanovená pravidla."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/training/wwl/use-data-factory-pipelines-fabric/media/pipeline.png",
+      "source": "https://learn.microsoft.com/en-us/training/modules/use-data-factory-pipelines-fabric/2-understand-fabric-pipeline",
+      "caption": "Pipeline canvas s aktivitami a řídicími závislostmi. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/use-data-factory-pipelines-fabric/2-understand-fabric-pipeline",
+        "label": "Aktivity a control flow"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/use-data-factory-pipelines-fabric/3-copy-data",
+        "label": "Kopírování"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/use-data-factory-pipelines-fabric/4-pipeline-templates",
+        "label": "Šablony pipeline"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/use-data-factory-pipelines-fabric/5-run-monitor-pipelines",
+        "label": "Spuštění a monitorování"
+      }
+    ],
+    "quiz": {
+      "question": "Další krok se má spustit jen po úspěšném Copy. Jakou závislost vybrat?",
+      "choices": [
+        "Upon completion",
+        "Upon success",
+        "Upon failure"
+      ],
+      "answer": 1,
+      "explanation": "Completion znamená dokončení nezávisle na výsledku, Success vyžaduje úspěch."
+    },
+    "pitfall": "Data pipeline spouští zpracování, deployment pipeline přesouvá definice mezi prostředími.",
+    "related": [
+      4,
+      5,
+      6,
+      7,
+      11,
+      12,
+      17
+    ]
+  },
+  {
+    "id": 9,
+    "title": "Mirroring: analytická replika Azure SQL",
+    "short": "Mirroring",
+    "group": "Integrace",
+    "summary": "Mirroring vytvoří analytickou repliku podporované provozní databáze v OneLake. Nejprve přenese počáteční snímek, poté změny asynchronně. Snižuje potřebu ručně stavět přenos, nenahrazuje však Silver, kvalitu ani analytickou logiku. Původní RLS a masking nelze považovat za automaticky přenesené. Síť, identita serveru a oprávnění SQL jsou různé podmínky.",
+    "concepts": [
+      {
+        "term": "Mirrored database",
+        "definition": "Spravovaná asynchronní analytická replika, nikoli provozní OLTP databáze určená k zápisu.",
+        "related": [
+          1,
+          4,
+          17
+        ]
+      },
+      {
+        "term": "Initial load + replication",
+        "definition": "Počáteční snímek a pokračující aplikování změn. Nelze zaručit nulové zpoždění.",
+        "related": [
+          4,
+          7,
+          12
+        ]
+      },
+      {
+        "term": "Managed identity & permissions",
+        "definition": "Identita serveru, oprávnění k SQL zdroji a role Fabric plní odlišné úlohy.",
+        "related": [
+          10
+        ]
+      },
+      {
+        "term": "Monitor replication",
+        "definition": "Kontrola stavu jednotlivých tabulek, čerstvosti a aplikovaných změn; rows replicated není aktuální počet řádků.",
+        "related": [
+          11
+        ]
+      }
+    ],
+    "example": "Prodej vznikne v Azure SQL. Mirroring zobrazí kopii TICKET_SALE po prodlevě. Silver normalizuje cenu a čas. Při chybějícím záznamu nejdřív ověř původní databázi a stav replikace; nic nedopisuj do zrcadla.",
+    "steps": [
+      "V ukázkovém workspace otevři existující Mirrored database. Ve školním prostředí nezakládej vlastní mirroring.",
+      "Najdi zdroj a seznam replikovaných tabulek.",
+      "Otevři Monitor replication; zkontroluj jednotlivé tabulky a poslední úspěšnou replikaci.",
+      "V SQL analytics endpoint prohlédni omezený SELECT a ověř cílová oprávnění."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/fabric/mirroring/media/monitor/monitor-mirrored-database.png",
+      "source": "https://learn.microsoft.com/en-us/fabric/mirroring/monitor",
+      "caption": "Monitor replication: stav zdroje a jednotlivých tabulek. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/en-us/fabric/mirroring/overview",
+        "label": "Princip mirroring"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/fabric/mirroring/azure-sql-database",
+        "label": "Azure SQL přehled"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/fabric/mirroring/azure-sql-database-tutorial",
+        "label": "Návod a oprávnění"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/fabric/mirroring/azure-sql-database-limitations",
+        "label": "Omezení"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/fabric/mirroring/azure-sql-database-how-to-data-security",
+        "label": "Zabezpečení dat"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/fabric/mirroring/monitor",
+        "label": "Monitorování"
+      }
+    ],
+    "quiz": {
+      "question": "Přenáší se RLS původní Azure SQL automaticky na analytickou repliku?",
+      "choices": [
+        "Ano, vždy",
+        "Ne, cílová oprávnění je nutné ověřit",
+        "Ano, jen u tabulek s PK"
+      ],
+      "answer": 1,
+      "explanation": "Ochranu je nutné ověřovat pro každou přístupovou cestu."
+    },
+    "pitfall": "Zero-ETL neznamená, že Silver není potřeba. Mirroring nezaručuje okamžitou aktualizaci ani volný přístup.",
+    "related": [
+      2,
+      3,
+      4,
+      10,
+      11,
+      17
+    ]
+  },
+  {
+    "id": 10,
+    "title": "Security & Governance: přístup, původ a důvěryhodnost",
+    "short": "Governance",
+    "group": "Správa",
+    "summary": "Ochrana dat má několik úrovní: tenant settings, capacity, workspace, položka a konkrétní data. Role Admin, Member, Contributor a Viewer se liší. Pro jediný objekt upřednostni minimální oprávnění místo širokého přístupu do workspace. RLS omezuje řádky, CLS sloupce, masking zobrazené hodnoty. Lineage, sensitivity labels, endorsement a descriptions informují o původu, citlivosti, důvěře a významu.",
+    "concepts": [
+      {
+        "term": "Workspace roles",
+        "definition": "Admin spravuje přístup, Member spolupracuje, Contributor upravuje obsah a Viewer jej čte v rozsahu oprávnění.",
+        "related": [
+          1,
+          11
+        ]
+      },
+      {
+        "term": "RLS / CLS",
+        "definition": "Row-level a column-level security omezují data podle řádků a sloupců. Pravidla je třeba prověřit pro každou cestu.",
+        "related": [
+          2,
+          9,
+          14
+        ]
+      },
+      {
+        "term": "Lineage / Purview",
+        "definition": "Graf původu a závislostí a nástroje klasifikace, vyhodnocení přístupu a governance.",
+        "related": [
+          3,
+          11
+        ]
+      },
+      {
+        "term": "Sensitivity label / endorsement",
+        "definition": "Label popisuje citlivost, Promoted/Certified/Master data důvěru nebo autoritativní zdroj.",
+        "related": [
+          14,
+          16
+        ]
+      }
+    ],
+    "example": "Zaměstnanec smí vidět jen souhrny svého regionu. Nastav minimální roli, RLS na příslušném rozhraní, zamez přístupu k identifikátorům a ověř na testovacím uživateli. Certified neznamená veřejný přístup; Confidential neurčuje regionální filtr.",
+    "steps": [
+      "Ve workspace otevři Manage access a prohlédni role bez změn.",
+      "V nabídce konkrétního objektu otevři Manage permissions a porovnej přístup k objektu a datům.",
+      "Otevři OneLake catalog nebo Lineage view, najdi popisy, labels a endorsement.",
+      "V ukázkové sémantické nebo SQL vrstvě prohlédni podporované RLS/CLS a způsob ověření práv."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/training/wwl-data-ai/secure-data-access-in-fabric/media/manage-access.png",
+      "source": "https://learn.microsoft.com/en-us/training/modules/secure-data-access-in-fabric/3-configure-workspace-and-item-permissions",
+      "caption": "Manage access: přístup k pracovnímu prostoru pomocí rolí. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/secure-data-access-in-fabric/2-understand-fabric-security-model",
+        "label": "Model zabezpečení"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/secure-data-access-in-fabric/3-configure-workspace-and-item-permissions",
+        "label": "Workspace a item permissions"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/secure-data-access-in-fabric/4-apply-granular-permissions",
+        "label": "Granulární oprávnění"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/training/modules/fabric-govern-analytics-data/2-classify-protect",
+        "label": "Klasifikace"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/training/modules/fabric-govern-analytics-data/3-endorse-document",
+        "label": "Endorsement a metadata"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/training/modules/fabric-govern-analytics-data/4-govern-ai",
+        "label": "Monitoring governance"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-gb/fabric/admin/",
+        "label": "Administrace"
+      }
+    ],
+    "quiz": {
+      "question": "Co potřebuješ, aby zaměstnanec viděl pouze záznamy svého regionu?",
+      "choices": [
+        "Sensitivity label",
+        "Row-level security",
+        "Certified endorsement"
+      ],
+      "answer": 1,
+      "explanation": "RLS filtruje přístupné řádky; label a endorsement popisují citlivost či důvěru."
+    },
+    "pitfall": "RLS na SQL endpointu nemusí chránit Spark nebo OneLake cestu. Skrytí sloupce v reportu není oprávnění.",
+    "related": [
+      1,
+      2,
+      3,
+      9,
+      11,
+      14,
+      16
+    ]
+  },
+  {
+    "id": 11,
+    "title": "CI/CD, Git, Deployment a Monitor",
+    "short": "CI/CD",
+    "group": "Správa",
+    "summary": "Git ukládá verze podporovaných definic objektů a kódu. Commit zaznamená změnu, branch oddělí práci, pull request umožňuje review před merge. Deployment pipeline přesouvá podporované objekty mezi DEV, TEST a PROD. Připojení a parametry každého prostředí se kontrolují zvlášť. Monitor zobrazuje průběh běhů, Capacity Metrics spotřebu prostředků a kontroly kvality potvrzují správnost výsledku.",
+    "concepts": [
+      {
+        "term": "Git integration",
+        "definition": "Propojení workspace s větví, commit/update definic. Git není zálohou obsahu OneLake.",
+        "related": [
+          7,
+          10
+        ]
+      },
+      {
+        "term": "CI/CD",
+        "definition": "Průběžné ověřování a dodávání změn; review, kontroly a testování omezují rizika.",
+        "related": [
+          8,
+          10
+        ]
+      },
+      {
+        "term": "Deployment pipeline",
+        "definition": "Přesouvá podporované definice mezi prostředími, sama nespouští datovou orchestraci.",
+        "related": [
+          8,
+          14
+        ]
+      },
+      {
+        "term": "Monitor hub",
+        "definition": "Historie běhů, trvání, stav a chybové detaily. Spotřeba prostředků se vyhodnocuje zvlášť.",
+        "related": [
+          8,
+          12
+        ]
+      }
+    ],
+    "example": "Notebook upravíš ve feature branch, PR projde review a testy, merge se synchronizuje do DEV. Deployment přenese definici do TEST s testovacím připojením. Monitor potvrdí běh, kontrolní dotazy ověří počet a aktuálnost dat.",
+    "steps": [
+      "V nastavení workspace prohlédni Git integration a přiřazenou branch; neměň ji bez koordinace.",
+      "V Source control porovnej Incoming changes a Uncommitted changes.",
+      "V Deployment pipelines prohlédni jednotlivé stages a Changed items bez deploy.",
+      "V Monitor filtruj workspace a item, otevři Run details; výsledná data a kapacitu hodnoť samostatně."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/training/wwl-data-ai/implement-cicd-in-fabric/media/git-status.png",
+      "source": "https://learn.microsoft.com/en-us/training/modules/implement-cicd-in-fabric/3-implement-version-control-and-git-integration",
+      "caption": "Source control: seznam necommitnutých změn workspace. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/implement-cicd-in-fabric/2-understand-cicd",
+        "label": "CI/CD"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/implement-cicd-in-fabric/3-implement-version-control-and-git-integration",
+        "label": "Git"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/implement-cicd-in-fabric/4-implement-deployment-pipelines",
+        "label": "Deployment"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/implement-cicd-in-fabric/5-automate-cicd-using-fabric-apis",
+        "label": "REST API"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/monitor-fabric-items/2-understand-monitoring",
+        "label": "Monitorování"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/monitor-fabric-items/3-use-monitor-hub",
+        "label": "Monitor hub"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/monitor-fabric-items/4-take-action-with-activator",
+        "label": "Activator"
+      }
+    ],
+    "quiz": {
+      "question": "Co neobnoví samotný rollback Git commitu?",
+      "choices": [
+        "Definici notebooku",
+        "Historický stav Delta tabulky",
+        "Verzi Python souboru"
+      ],
+      "answer": 1,
+      "explanation": "Historie kódu a dat jsou nezávislé; Git automaticky neobnovuje data."
+    },
+    "pitfall": "Zelené CI a úspěšný run neprokazují správný business výsledek. Deployment pipeline není Data pipeline.",
+    "related": [
+      7,
+      8,
+      10,
+      12,
+      14
+    ],
+    "gallery": [
+      {
+        "url": "payment-contract.jpg",
+        "caption": "Verzovaný soubor contract.json: zdrojové a cílové sloupce, pravidla a klíče, nikoli samotná data lakehousu.",
+        "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      }
+    ]
+  },
+  {
+    "id": 12,
+    "title": "FinOps: hodnota, náklady a Capacity Units",
+    "short": "FinOps",
+    "group": "Správa",
+    "summary": "FinOps propojuje technickou, produktovou a finanční odpovědnost. Inform zajišťuje viditelnost spotřeby a rozdělení nákladů, Optimize hledá úspory a vhodnější zdroje, Operate zavádí opatření do procesů. Crawl/Walk/Run vyjadřují zralost. CapEx jsou kapitálové výdaje, OpEx provozní. Ve Fabric sleduj CU(s), trvání, náklady na jednotku výsledku a potřebnou kvalitu, nikoliv pouze celkovou částku.",
+    "concepts": [
+      {
+        "term": "Capacity / CU(s)",
+        "definition": "Kapacita je fond výpočetních prostředků; CU-seconds vyjadřují spotřebu výpočetní práce v čase, nikoliv počet řádků či přímo peněžní částku.",
+        "related": [
+          1,
+          6,
+          11
+        ]
+      },
+      {
+        "term": "Inform → Optimize → Operate",
+        "definition": "Viditelnost spotřeby, výběr optimalizace a její zakotvení. Opakující se cyklus.",
+        "related": [
+          8,
+          11
+        ]
+      },
+      {
+        "term": "Unit economics",
+        "definition": "Srovnání nákladů na jednotku užitečného výsledku, například milion řádků.",
+        "related": [
+          3,
+          7
+        ]
+      },
+      {
+        "term": "SLA a kompromisy",
+        "definition": "Čerstvost, kvalita, rychlost a náklady je nutné vyhodnotit společně.",
+        "related": [
+          8,
+          9,
+          15
+        ]
+      }
+    ],
+    "example": "Za den zpracujeme milion řádků za 4 000 CU(s), další den dva miliony za 6 000 CU(s). Spotřeba stoupla o 50 %, ale spotřeba na milion klesla na 3 000 CU(s). Před optimalizací ověř, že se nezhoršila čerstvost a kvalita.",
+    "steps": [
+      "Pokud máš přístup, otevři existující report Capacity Metrics. Nekupuj novou licenci jen kvůli cvičení.",
+      "V Item History nebo Compute filtruj příslušný workspace a období.",
+      "Porovnej CU(s), názvy operací a trvání. V Monitor dohledáš odpovídající běhy.",
+      "Vyber jedno měřitelné zlepšení, například zbytečné opakování, a efekt ověř po jeho schválení."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/fabric/enterprise/media/fabric-drill-through.gif",
+      "source": "https://learn.microsoft.com/en-us/fabric/enterprise/metrics-app-compute-page",
+      "caption": "Capacity Metrics: animace přechodu na detail zvoleného časového bodu. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-finops/2-what-is-finops",
+        "label": "Definice"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-finops/3-finops-principles",
+        "label": "Principy"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-finops/4-finops-personas",
+        "label": "Role"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-finops/5-finops-phases",
+        "label": "Fáze"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-finops/6-finops-maturity-model",
+        "label": "Model zralosti"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-finops/7-finops-domains-capabilities",
+        "label": "Oblasti a schopnosti"
+      }
+    ],
+    "quiz": {
+      "question": "Spotřeba stoupla, ale objem zpracování rostl rychleji. Co porovnat?",
+      "choices": [
+        "Pouze celkové náklady",
+        "Náklady na jednotku výsledku a kvalitu",
+        "Počet workspace"
+      ],
+      "answer": 1,
+      "explanation": "FinOps porovnává náklady s hodnotou a výsledkem při zachování požadované úrovně služby."
+    },
+    "pitfall": "Capacity Metrics může mít zpoždění. Chybějící dnešní datum neznamená nulovou spotřebu.",
+    "related": [
+      1,
+      4,
+      6,
+      7,
+      8,
+      11,
+      15
+    ]
+  },
+  {
+    "id": 13,
+    "title": "Copilot: podpora vývojáře a ověření výsledku",
+    "short": "Copilot",
+    "group": "Analytika",
+    "summary": "Copilot pomáhá s dotazy a generováním kódu v různých částech Fabric: M v Dataflow, SQL, notebooky, pipeline a KQL. Přesný kontext zdroje, schématu a pravidel zlepšuje návrh. Vygenerovaný kód však nezaručuje správný ukazatel. Dostupnost závisí na kapacitě, tenant settings, oblasti a konkrétní funkci. Ve školním projektu nepoužívej Copilot bez povolení.",
+    "concepts": [
+      {
+        "term": "Kontext promptu",
+        "definition": "Konkrétní vstup, pole, podmínky a požadovaný výstup namísto neurčitého „vyčisti data“.",
+        "related": [
+          5,
+          6,
+          16
+        ]
+      },
+      {
+        "term": "Generovaný kód",
+        "definition": "Kód a transformace vyžadují kontrolu logiky, schématu a vedlejších efektů.",
+        "related": [
+          8,
+          11
+        ]
+      },
+      {
+        "term": "Copilot a data agent",
+        "definition": "Copilot pomáhá vyvíjet; data agent odpovídá na otázky nad připravenými daty.",
+        "related": [
+          16
+        ]
+      },
+      {
+        "term": "Ověření",
+        "definition": "Kontrola filtrů, granularita řádků, klíče, spojení a porovnání s nezávislým výsledkem.",
+        "related": [
+          3,
+          10,
+          14
+        ]
+      }
+    ],
+    "example": "Zadej úkol: převeď delay_seconds na integer a zvlášť zobraz nepřevoditelné řádky bez zápisu výsledku. Zkontroluj kód, počty řádků a důvody chyb. Chybné řádky nemaž bez pravidla, mohlo by to zkreslit průměr.",
+    "steps": [
+      "V oficiální ukázce notebooku najdi Copilot chat pane a příkazy /explain či /fix, pokud je prostředí podporuje.",
+      "V Power Query porovnej Copilot s Applied steps a M kódem.",
+      "Před spuštěním zkontroluj navržený kód, zejména write, delete, overwrite a externí volání.",
+      "Srovnej výsledek s malým kontrolovaným datasetem. Omezení vyučujících mají ve školním projektu přednost."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/training/wwl/get-started-copilot-fabric-data-engineering/media/dataflow-copilot-canvas.png",
+      "source": "https://learn.microsoft.com/en-us/training/modules/get-started-copilot-fabric-data-engineering/dataflow-gen2",
+      "caption": "Ukázková tabulka v Dataflow Gen2 navržená pomocí Copilot. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/introduction-to-copilot-fabric/",
+        "label": "Úvod"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/get-started-copilot-fabric-data-engineering/dataflow-gen2",
+        "label": "Dataflow"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/get-started-copilot-fabric-data-engineering/data-pipelines",
+        "label": "Pipelines"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/get-started-copilot-fabric-data-engineering/notebooks",
+        "label": "Notebooky"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/introduction-to-copilot-fabric/data-agents",
+        "label": "Data agents"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/copilot-fabric-overview",
+        "label": "Aktuální požadavky"
+      }
+    ],
+    "quiz": {
+      "question": "Copilot vytvořil syntakticky správný SQL dotaz. Co ještě potřebujeme?",
+      "choices": [
+        "Nic",
+        "Ověřit význam ukazatele, filtry a joins",
+        "Spustit ho mnohokrát"
+      ],
+      "answer": 1,
+      "explanation": "Správná syntax nezaručuje správnou business logiku nebo nepřítomnost nežádoucích změn."
+    },
+    "pitfall": "Undo v notebooku nevrátí již změněná data. Samotný přístup k Fabric nezaručuje přístup ke Copilot.",
+    "related": [
+      5,
+      6,
+      8,
+      10,
+      11,
+      14,
+      16
+    ]
+  },
+  {
+    "id": 14,
+    "title": "Power BI: sémantický model, hvězda a DAX",
+    "short": "Sémantický model",
+    "group": "Analytika",
+    "summary": "Sémantický model určuje vztahy tabulek, smysl ukazatelů a pravidla přístupu k reportu. Faktová tabulka zachycuje události v definované granularitě, dimenze popisují entity. Typicky se používá one-to-many od dimenze k faktu. Míra DAX se přepočítává v kontextu filtrů, vypočítaný sloupec dává hodnotu řádku. Import, DirectQuery a Direct Lake se liší způsobem ukládání a dotazování.",
+    "concepts": [
+      {
+        "term": "Fact & dimension / star schema",
+        "definition": "Fact zachycuje události či částky v dané granularitě; dimension obsahuje jedinečné klíče a popisné atributy.",
+        "related": [
+          3,
+          10
+        ]
+      },
+      {
+        "term": "DAX measures",
+        "definition": "Míra se vypočítává ve filter context. CALCULATE mění kontext filtru, nikoli fyzická data.",
+        "related": [
+          2,
+          16
+        ]
+      },
+      {
+        "term": "Import / DirectQuery / Direct Lake",
+        "definition": "Importovaná kopie, dotaz do zdroje a přístup k podporovaným OneLake tabulkám bez běžného importu.",
+        "related": [
+          1,
+          2,
+          12
+        ]
+      },
+      {
+        "term": "RLS / OLS",
+        "definition": "Omezení řádků a objektů modelu. Pouhé skrytí sloupce není bezpečnost.",
+        "related": [
+          10
+        ]
+      }
+    ],
+    "example": "Sales obsahuje Amount, DateId a LineId. Date a Line jsou dimenze s jedinečnými klíči. Revenue = SUM(Sales[Amount]); výběr linky v reportu přepočítá míru, aniž by měnil tabulku prodejů. Duplicitní klíče dimenze mohou rozbít očekávaný vztah.",
+    "steps": [
+      "V ukázkovém semantic model otevři Model view a najdi fakt a dimenze.",
+      "V relationship properties porovnej cardinality, filter direction a active relationship.",
+      "V New measure prohlédni příklad Revenue = SUM(Sales[Amount]), v reportu ověř reakci na filtr.",
+      "Prozkoumej role zabezpečení modelu a Performance Analyzer v podporovaném rozhraní."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/power-bi/transform-model/media/desktop-relationships-understand/model-diagram-star-schema.png",
+      "source": "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-relationships-understand",
+      "caption": "Model ve hvězdicovém schématu, ukázka z Power BI Desktop. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/paths/design-manage-semantic-models-fabric/",
+        "label": "Návrh a správa sémantických modelů"
+      }
+    ],
+    "quiz": {
+      "question": "Co použít pro výnos, který se mění při výběru linky?",
+      "choices": [
+        "Pouze vypočítaný sloupec",
+        "Míru SUM se správným vztahem",
+        "Samostatnou Bronze kopii každé linky"
+      ],
+      "answer": 1,
+      "explanation": "DAX míra reaguje na kontext filtru přenesený správným vztahem z dimenze na fakt."
+    },
+    "pitfall": "Direct Lake nenahrazuje sémantický model. Obousměrné filtrování bez důvodu může vytvořit nejednoznačné cesty.",
+    "related": [
+      2,
+      3,
+      10,
+      11,
+      12,
+      16
+    ]
+  },
+  {
+    "id": 15,
+    "title": "Real-Time Intelligence: Eventstream, KQL a Activator",
+    "short": "Real-Time Intelligence",
+    "group": "Analytika",
+    "summary": "Real-Time Intelligence zpracovává tok událostí. Eventstream přijímá, transformuje a směruje; Eventhouse obsahuje KQL databáze; KQL analyzuje; Real-Time dashboard vizualizuje stav; Activator reaguje na podmínku. KQL posílá tabulkový výsledek svislou čarou |: where filtruje, project vybírá sloupce, summarize agreguje, bin rozděluje čas do intervalů.",
+    "concepts": [
+      {
+        "term": "Eventstream",
+        "definition": "Vstupní proud událostí, volitelné transformace a cíle.",
+        "related": [
+          4,
+          8
+        ]
+      },
+      {
+        "term": "Eventhouse / KQL database",
+        "definition": "Úložiště a dotazovací prostředí pro rychlou analytiku událostí.",
+        "related": [
+          9,
+          16
+        ]
+      },
+      {
+        "term": "KQL",
+        "definition": "Dotazovací jazyk využívající operátory where, summarize a project. Uložená funkce opakuje dotaz; materialized view uchovává předpočítaný výsledek.",
+        "related": [
+          6,
+          14
+        ]
+      },
+      {
+        "term": "Dashboard / Activator",
+        "definition": "Dashboard zobrazuje stav. Activator sleduje pravidla a spouští podporované akce.",
+        "related": [
+          11,
+          12
+        ]
+      }
+    ],
+    "example": "VehicleEvents | where EventTime >= ago(15m) | summarize AvgDelay=avg(DelaySec), N=count() by RouteId | top 5 by AvgDelay desc. Dotaz počítá pozorování, nikoli unikátní vozidla. Dashboard ukáže pět linek; Activator může reagovat na prahovou hodnotu zpoždění.",
+    "steps": [
+      "V oficiálním příkladu Eventstream najdi source, transformation a destination na canvas.",
+      "V Eventhouse otevři KQL database a Queryset; porovnej vstupní tabulku a editor.",
+      "Prohlédni vztah mezi výsledkem dotazu a dlaždicí Real-Time dashboard.",
+      "Prozkoumej pravidlo Activator, object, property a condition. Ve školní kapacitě živý tok nespouštěj."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/media/overview/multiple-destinations.png",
+      "source": "https://learn.microsoft.com/en-us/fabric/real-time-intelligence/event-streams/overview",
+      "caption": "Eventstream: tok událostí do několika cílových umístění. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/paths/explore-real-time-analytics-microsoft-fabric/",
+        "label": "Real-Time Intelligence"
+      },
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/query-data-kql-database-microsoft-fabric/",
+        "label": "Eventhouse a KQL"
+      }
+    ],
+    "quiz": {
+      "question": "Co potřebuješ pro automatickou zprávu při překročení prahu zpoždění?",
+      "choices": [
+        "Pouze Dashboard",
+        "Activator",
+        "Dataflow Gen2"
+      ],
+      "answer": 1,
+      "explanation": "Dashboard je pro vizualizaci, Activator pro reakci na splněnou podmínku."
+    },
+    "pitfall": "count() počítá události, ne nutně vozidla. Trvalý stream spotřebovává prostředky; RTI je zde studijní téma.",
+    "related": [
+      4,
+      8,
+      11,
+      12,
+      14,
+      16
+    ]
+  },
+  {
+    "id": 16,
+    "title": "Fabric Data Agents: otázky nad organizačními daty",
+    "short": "Data agents",
+    "group": "Analytika",
+    "summary": "Data agent převádí otázky přirozeným jazykem na dotazy k vybraným zdrojům, podle nichž používá SQL, DAX nebo KQL. Využívá dostupná schémata, metadata a oprávnění. Je určen ke čtení. Kvalitní odpovědi vyžadují jasné definice ukazatelů a omezený relevantní výběr tabulek. Testuj otázky se známými odpověďmi a skutečná oprávnění k podkladovým datům.",
+    "concepts": [
+      {
+        "term": "Přirozený jazyk → dotaz",
+        "definition": "Uživatelská formulace se převádí na dotaz v jazyce konkrétního zdroje.",
+        "related": [
+          13,
+          14,
+          15
+        ]
+      },
+      {
+        "term": "Instructions / data context",
+        "definition": "Definice polí, ukazatelů, tabulek a příklady dotazů pomáhají rozlišit význam pojmů.",
+        "related": [
+          3,
+          10
+        ]
+      },
+      {
+        "term": "Read-only agent",
+        "definition": "Agent odpovídá nad daty; nemění transakce a nedoplňuje neexistující záznamy.",
+        "related": [
+          10,
+          17
+        ]
+      },
+      {
+        "term": "Kontrolní výsledek",
+        "definition": "Nezávislý dotaz se známou odpovědí umožňuje ověřit logiku odpovědi agenta.",
+        "related": [
+          11,
+          13,
+          14
+        ]
+      }
+    ],
+    "example": "Otázka zní: „Kolik prodejů bylo včera podle typu jízdenky?“ Ujasni, že prodej znamená dokončenou operaci, nikoliv neúspěšný pokus. Ověř dotaz agenta, časové hranice včerejška a výsledek proti kontrolnímu SQL.",
+    "steps": [
+      "V oficiální ukázce Data agent otevři přidání zdroje dat.",
+      "Vyber jen potřebné tabulky, jejich popisy a definice ukazatelů.",
+      "V testovacím chatu polož otázku se známou odpovědí a zkontroluj vygenerovaný dotaz.",
+      "Před publikací ověř oprávnění testovacího uživatele a že se nezpřístupní nadbytečná data."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/fabric/data-science/media/how-to-create-data-agent/change-datasource.png",
+      "source": "https://learn.microsoft.com/en-us/fabric/data-science/how-to-create-data-agent",
+      "caption": "Data agent: výběr podkladového zdroje dat. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/cs-cz/training/modules/implement-fabric-data-agents/",
+        "label": "Implementace data agentů"
+      }
+    ],
+    "quiz": {
+      "question": "Agent smíchal úspěšné platby s neúspěšnými pokusy. Co udělat?",
+      "choices": [
+        "Pouze zopakovat otázku",
+        "Upřesnit definici nebo dostupný pohled a prověřit kontrolním dotazem",
+        "Připojit náhodné další tabulky"
+      ],
+      "answer": 1,
+      "explanation": "Agent potřebuje správné vymezení metriky a odpověď se ověřuje nezávisle."
+    },
+    "pitfall": "Přístup k agentovi nenahrazuje oprávnění podkladových dat. Přesvědčivá formulace neprokazuje správnost.",
+    "related": [
+      3,
+      10,
+      13,
+      14,
+      15,
+      17
+    ]
+  },
+  {
+    "id": 17,
+    "title": "Operational databases: SQL Database a GraphQL",
+    "short": "SQL Database + GraphQL",
+    "group": "Analytika",
+    "summary": "SQL Database in Fabric je provozní relační databáze pro transakce aplikací (OLTP). Má analytickou repliku v OneLake, ale SQL analytics endpoint nenahrazuje připojení k zápisu. GraphQL API popisuje typy a vztahy: query čte vybraná pole, mutation mění data jen pokud to zdroj, schéma a oprávnění podporují. Pipeline koordinuje datové zpracování, neobsluhuje klientské transakce.",
+    "concepts": [
+      {
+        "term": "OLTP / OLAP",
+        "definition": "Provozní transakce oproti analytickým dotazům a agregacím.",
+        "related": [
+          2,
+          9,
+          14
+        ]
+      },
+      {
+        "term": "Provozní SQL a analytics endpoint",
+        "definition": "Aplikace zapisuje do provozní databáze. Analytická replika je určena ke čtení a aktualizuje se s prodlevou.",
+        "related": [
+          2,
+          9
+        ]
+      },
+      {
+        "term": "GraphQL schema / query / mutation",
+        "definition": "Typy a pole API. Query čte, mutation mění pouze podporovaný zapisovatelný zdroj s oprávněním.",
+        "related": [
+          10,
+          16
+        ]
+      },
+      {
+        "term": "Pipeline",
+        "definition": "Orchestrace periodického přenosu, kontrol a aktualizace analytiky.",
+        "related": [
+          4,
+          8
+        ]
+      }
+    ],
+    "example": "Cestující koupí jízdenku v SQL Database. GraphQL aplikaci vrátí id a status objednávky bez dalších polí. Pipeline v noci připravuje data pro analytiku. Mutation nad read-only endpointem nezíská právo zápisu jen díky použití GraphQL.",
+    "steps": [
+      "V oficiálním příkladu SQL Database najdi nastavení připojení k provozní databázi.",
+      "V přepínači vyber SQL analytics endpoint a porovnej účel obou připojení.",
+      "V GraphQL API prohlédni data source, schema a query editor, například { orders { id status } }. Nad reálnými daty nespouštěj mutation.",
+      "V Data Factory porovnej plánovanou pipeline pro analytiku s funkcí transakčního API."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/fabric/database/sql/media/query-sql-analytics-endpoint/sql-database-sql-analytics-endpoint-dropdown.png",
+      "source": "https://learn.microsoft.com/en-us/fabric/database/sql/query-sql-analytics-endpoint",
+      "caption": "Přepínač mezi provozní SQL Database a SQL analytics endpointem. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/en-gb/training/paths/implement-operational-databases-in-microsoft-fabric/",
+        "label": "Implementace provozních databází"
+      }
+    ],
+    "quiz": {
+      "question": "Může GraphQL mutation zapisovat do read-only SQL analytics endpointu?",
+      "choices": [
+        "Ano, GraphQL obejde omezení SQL",
+        "Ne, zdroj i oprávnění musí umožnit zápis",
+        "Ano, pokud dotaz obsahuje pouze id"
+      ],
+      "answer": 1,
+      "explanation": "GraphQL nemění možnosti zdrojového úložiště ani neobchází oprávnění."
+    },
+    "pitfall": "SQL Database in Fabric, externí Azure SQL mirror a Warehouse plní různé úkoly. Endpoint nenahrazuje zapisovatelné SQL připojení.",
+    "related": [
+      2,
+      4,
+      8,
+      9,
+      10,
+      14,
+      16
+    ]
+  },
+  {
+    "id": 18,
+    "title": "Procvičování: navrhni cestu dat a ověř znalosti",
+    "short": "Praktická cesta",
+    "group": "Procvičování",
+    "summary": "Propoj témata na příkladu: provozní aplikace zapisuje prodeje v OLTP, kopírování či mirror zpřístupňuje data v OneLake, Bronze uchovává zdroj, Silver kontroluje typy, klíče a citlivost, Gold a sémantický model definují KPI. Pipeline řídí posloupnost, Git/Monitor a FinOps správu provozu. Samostatně zvaž, zda potřebuješ RTI nebo data agenta. Před skutečnou implementací platí omezení konkrétního projektu.",
+    "concepts": [
+      {
+        "term": "Výběr nástroje",
+        "definition": "Nejprve stanov čerstvost, objem, přístup a potřebu kopie, potom vyber Copy, pipeline, mirroring, shortcut či stream.",
+        "related": [
+          4,
+          8,
+          9,
+          15
+        ]
+      },
+      {
+        "term": "Kvalita a reprodukovatelnost",
+        "definition": "Urči granularitu, klíče, typy, význam null, původ dat a chování při opakovaném běhu.",
+        "related": [
+          3,
+          6,
+          7,
+          10
+        ]
+      },
+      {
+        "term": "Analytika a důvěra",
+        "definition": "Míry, filtry a práva musí odpovídat významu ukazatele. Výsledek ověř nezávislým dotazem.",
+        "related": [
+          13,
+          14,
+          16,
+          17
+        ]
+      },
+      {
+        "term": "Provoz",
+        "definition": "Git neukládá data, deployment se nerovná ingestion, Monitor neprokazuje kvalitu, Capacity Metrics měří spotřebu.",
+        "related": [
+          1,
+          11,
+          12
+        ]
+      }
+    ],
+    "example": "Úkol: denní odpověď na otázku „Kolik zaplacených jízdenek se včera prodalo podle linky?“ Vyber zdroj a vstup, vymez místní den a UTC, ulož raw snapshot, deduplikuj podle ověřeného klíče, propoj linku s unikátním číselníkem a spočítej SQL agregaci nebo DAX míru. Ověř duplicity, přístup a aktuálnost. Pro živá zpoždění autobusů by šlo navrhnout samostatnou RTI větev, pouze pokud je skutečně potřeba.",
+    "steps": [
+      "Na mapě veď cestu od SQL Database k reportu; vyber objekty jednotlivých vrstev.",
+      "Ke každému kroku přiřaď pojem z lekcí 1–17 a odliš čtení, zápis a výpočet.",
+      "Navrhni kontroly úplnosti, typů, PK, FK, čerstvosti a minimálních oprávnění.",
+      "Zvaž test opakovaného běhu, náklady na milion řádků a nezávislý důkaz správnosti KPI."
+    ],
+    "image": {
+      "url": "https://learn.microsoft.com/en-us/training/wwl/describe-medallion-architecture/media/lakehouse-schemas.png",
+      "source": "https://learn.microsoft.com/en-us/training/modules/describe-medallion-architecture/3-implement-medallion-archecture-fabric",
+      "caption": "Příklad fyzického uspořádání vrstev pro opakování architektury. Ukázka z Microsoft Learn."
+    },
+    "links": [
+      {
+        "url": "https://learn.microsoft.com/en-us/training/courses/dp-700t00",
+        "label": "Microsoft Fabric: kurz DP-700"
+      },
+      {
+        "url": "https://learn.microsoft.com/en-us/fabric/data-factory/decision-guide-data-movement",
+        "label": "Průvodce výběrem způsobu načítání"
+      }
+    ],
+    "quiz": {
+      "question": "Pipeline úspěšně doběhl, ale KPI se nečekaně zdvojnásobil. Jaký další krok má smysl?",
+      "choices": [
+        "Zvýšit capacity",
+        "Prověřit granularitu, klíče, duplicity a joins kontrolním dotazem",
+        "Zapnout Real-Time Intelligence"
+      ],
+      "answer": 1,
+      "explanation": "Úspěch běhu neprokazuje kvalitu. Nejprve najdi místo zdvojení a pak řeš příčinu."
+    },
+    "pitfall": "Není cílem zapojit všechny technologie současně. Architektura vychází z požadavků; studijní příklad není důkaz hotové implementace.",
+    "related": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "gallery": [
+      {
+        "url": "payment-fields.jpg",
+        "caption": "Krok 1: najděte zdrojovou tabulku a její sloupce.",
+        "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      },
+      {
+        "url": "payment-contract.jpg",
+        "caption": "Krok 2: sledujte kontrakt a klíče.",
+        "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      },
+      {
+        "url": "payment-notebook.jpg",
+        "caption": "Krok 3: najděte transformaci a kontroly kvality v notebooku.",
+        "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      },
+      {
+        "url": "payment-relations.jpg",
+        "caption": "Krok 4: ověřte vazby a správnou agregaci podle obchodního případu.",
+        "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      }
+    ]
+  }
+]
