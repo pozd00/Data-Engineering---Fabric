@@ -43,8 +43,11 @@
   const visited = new Set((Array.isArray(savedProgress.visited) ? savedProgress.visited : []).map(Number));
   const studied = new Set((Array.isArray(savedProgress.studied) ? savedProgress.studied : []).map(Number));
   studied.forEach(id=>visited.add(id));
+  // Keep V1 answers for old single-question lessons; never treat an old answer
+  // as an answer to a new question set. V2 stores a separate keyed attempt.
   let answers = typeof savedProgress.answers === 'object' && savedProgress.answers ? savedProgress.answers : {};
-  const save = () => {try{localStorage.setItem(storageKey,JSON.stringify({visited:[...visited],studied:[...studied],answers}));}catch{}};
+  const quizAttempts = typeof savedProgress.quizAttempts === 'object' && savedProgress.quizAttempts && !Array.isArray(savedProgress.quizAttempts) ? savedProgress.quizAttempts : {};
+  const save = () => {try{localStorage.setItem(storageKey,JSON.stringify({visited:[...visited],studied:[...studied],answers,quizAttempts}));}catch{}};
   let lessons = [], lookup = new Map(), nodeEls = new Map(), satellites = [], edges = [];
   let active = null, activeTerm = null, filter = 'all';
   const atlas = $('atlas'), canvas = $('sky'), ctx = canvas.getContext('2d');
@@ -56,6 +59,7 @@
   const background = Array.from({length:220},(_,i)=>({x:seeded(),y:seeded(),r:seeded()*0.8+0.22,alpha:0.1+seeded()*0.36,hot:i%23===0}));
   const studiedStars = Array.from({length:18},(_,i)=>({x:0.09+seeded()*.82,y:0.14+seeded()*.71,r:3+seeded()*3,phase:seeded()*Math.PI}))
   const getLesson = id => lookup.get(Number(id));
+  const allRelated = l => [...new Set([...(l?.related||[]), ...(l?.concepts||[]).flatMap(c=>c.related||[]), ...(l?.sections||[]).flatMap(c=>c.related||[])].map(Number))];
   function linkTo(id, cls='related-chip', caption=''){
     const l=getLesson(id);
     if(!l) return null;
@@ -113,7 +117,7 @@
     ctx.strokeStyle='rgba(148,185,173,.075)';
     ctx.beginPath();ctx.moveTo(origin.x-15,origin.y);ctx.lineTo(origin.x+15,origin.y);ctx.moveTo(origin.x,origin.y-15);ctx.lineTo(origin.x,origin.y+15);ctx.stroke();
     projected=new Map(lessons.map(l=>[l.id,project(positions(l.id))]));
-    const relevant = active ? new Set([active,...(getLesson(active)?.related||[]).map(Number), ...((getLesson(active)?.concepts||[]).flatMap(c=>c.related||[]).map(Number))]) : null;
+    const relevant = active ? new Set([active,...allRelated(getLesson(active))]) : null;
     for(const [a,b] of edges){
       const p=projected.get(a),q=projected.get(b);
       if(!p||!q) continue;
@@ -170,7 +174,7 @@
     $('legend').replaceChildren(...SETTINGS.map(g=>{const s=el('span');const i=el('i');i.style.setProperty('--color',g.color);s.append(i,g.name);return s;}));
     const set=new Set();
     lessons.forEach(l=>{
-      [...(l.related||[]),...(l.concepts||[]).flatMap(c=>c.related||[])].forEach(raw=>{
+      allRelated(l).forEach(raw=>{
         const b=Number(raw);if(b===l.id||!lookup.has(b))return;
         const a=Math.min(l.id,b),hi=Math.max(l.id,b);set.add(a+','+hi);
       });
@@ -222,9 +226,10 @@
   }
   function renderIndex(){
     if(!lessons.length)return;
-    const q=$('searchBox').value.trim().toLowerCase();
+    const normalize = str => String(str||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+    const q=normalize($('searchBox').value.trim());
     const matches=lessons.filter(l=>{
-      const match=!q||[l.title,l.short,l.group,...(l.concepts||[]).map(c=>c.term+' '+c.definition)].join(' ').toLowerCase().includes(q);
+      const match=!q||normalize([l.title,l.short,l.group,l.summary,...(l.concepts||[]).map(c=>c.term+' '+c.definition),...(l.sections||[]).map(c=>c.heading+' '+(c.paragraphs||[]).join(' '))].join(' ')).includes(q);
       return match&&(filter==='all'||(filter==='done'?studied.has(l.id):!studied.has(l.id)));
     });
     const row=matches.map(l=>{
@@ -261,7 +266,7 @@
     activeTerm=i;
     $('readerArticle').querySelectorAll('.concept-entry').forEach((node,j)=>node.classList.toggle('highlight',i===j));
     const t=$('concept-'+i);
-    if(t){const top=t.offsetTop-$('readerArticle').offsetTop-12;$('readerArticle').scrollTo({top:Math.max(0,top),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});t.focus({preventScroll:true});}
+    if(t){readerJump(t);t.focus({preventScroll:true});}
   }
   function renderImage(data){
     const url=safeURL(data?.url);if(!url) return null;
@@ -276,53 +281,162 @@
     if(data.source){const u=/^https?:\/\//i.test(String(data.source))?safeURL(data.source):'';if(u){const a=el('a','','Zdroj ↗');a.href=u;a.target='_blank';a.rel='noopener noreferrer';cap.append(' · ',a);}else{cap.append(' · '+data.source);}}
     fig.append(cap);return fig;
   }
+  function readerJump(target){
+    const reader=$('readerArticle'),t=typeof target==='string'?$(target):target;
+    if(!t)return;
+    const top=reader.scrollTop+t.getBoundingClientRect().top-reader.getBoundingClientRect().top-12;
+    reader.scrollTo({top:Math.max(0,top),behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  }
+  function relatedLinks(ids){
+    const links=el('div','related-links');
+    [...new Set((ids||[]).map(Number))].filter(id=>id!==active).forEach(id=>{const b=linkTo(id);if(b)links.append(b);});
+    return links;
+  }
+  function sourceLink(link,label=''){
+    if(typeof link==='string')link={url:link,label:'Microsoft Learn'};
+    if(!link||!/^https?:\/\//i.test(String(link.url)))return null;
+    const url=safeURL(link.url);if(!url)return null;
+    const a=el('a','',label||((link.label||'Microsoft Learn')+' ↗'));
+    a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+  }
   function renderLesson(l){
     const root=$('readerArticle');root.replaceChildren();
     root.style.setProperty('--lesson-color',getGroup(l.id).color);
     const kicker=el('div','lesson-kicker');kicker.append(el('i','lesson-dot'),getGroup(l.id).name+' / '+fmt(l.id));
     const title=el('h2','',l.title);title.id='readerTitle';title.tabIndex=-1;
     root.append(kicker,title,el('p','summary',l.summary));
-    root.append(section('01 · Klíčové pojmy'));
+    const lessonSections=Array.isArray(l.sections)?l.sections.filter(s=>s&&Array.isArray(s.paragraphs)&&s.paragraphs.length):[];
+    const quizItems=getQuizItems(l);
+    const lessonNav=el('nav','lesson-jump');
+    lessonNav.setAttribute('aria-label','Obsah lekce');
+    const targets=[...(lessonSections.length?[['Výklad','explanationStart']]:[]),['Pojmy','conceptsStart'],['Příklad','exampleStart'],['Postup','stepsStart'],...(quizItems.length?[['Test · '+quizItems.length,'quizStart']]:[])];
+    targets.forEach(([label,id])=>{const button=el('button','',label);button.type='button';button.addEventListener('click',()=>readerJump(id));lessonNav.append(button);});
+    root.append(lessonNav);
+    let chapter=0;
+    function header(text,id){const h=section(fmt(++chapter)+' · '+text);if(id)h.id=id;root.append(h);return h;}
+    if(lessonSections.length){
+      header('Výklad','explanationStart');
+      const body=el('div','lesson-sections');
+      lessonSections.forEach((s,i)=>{
+        const ar=el('section','lesson-section');
+        const sub=el('div','subsection-heading');sub.append(el('span','subsection-number',fmt(i+1)),el('h4','',s.heading));ar.append(sub);
+        s.paragraphs.forEach(p=>{if(typeof p==='string'&&p.trim())ar.append(el('p','lesson-paragraph',p));});
+        const links=relatedLinks(s.related);if(links.childElementCount)ar.append(links);
+        body.append(ar);
+      });
+      root.append(body);
+    }
+    header('Klíčové pojmy','conceptsStart');
     (l.concepts||[]).forEach((c,i)=>{
       const ar=el('div','concept-entry');ar.id='concept-'+i;ar.tabIndex=-1;
       ar.append(el('h3','',c.term),el('p','',c.definition));
-      const links=el('div','related-links');(c.related||[]).forEach(id=>{const b=linkTo(id);if(b)links.append(b);});
+      const links=relatedLinks(c.related);
       if(links.childElementCount) ar.append(links);
       root.append(ar);
     });
-    root.append(section('02 · Příklad z praxe'));
+    header('Příklad z praxe','exampleStart');
     const cs=el('div','case-study');cs.append(el('p','',l.example));root.append(cs);
-    root.append(section('03 · Kde to najdeš ve Fabric'));
+    header('Kde to najdeš ve Fabric','stepsStart');
     const ol=el('ol','steps');(l.steps||[]).forEach(step=>ol.append(el('li','',step)));root.append(ol);
     const image=renderImage(l.image);if(image)root.append(image);
     (l.gallery||[]).forEach(g=>{const f=renderImage(g);if(f)root.append(f);});
-    if(l.pitfall){root.append(section('04 · Na co si dát pozor'),el('div','pitfall',l.pitfall));}
-    if(l.quiz){root.append(section('05 · Ověř si znalosti'));root.append(buildQuiz(l));}
-    const related=el('div','related-links');
-    (l.related||[]).forEach(id=>{const b=linkTo(id);if(b)related.append(b);});
-    if(related.childElementCount)root.append(section('06 · Související lekce'),related);
-    const sources=el('div','sources');(l.links||[]).forEach(link=>{
-      const url=safeURL(link.url);if(!url)return;
-      const a=el('a','',link.label+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a);
-    });
-    if(sources.childElementCount)root.append(section('07 · Další materiály'),sources);
-  }
-  function buildQuiz(l){
-    const box=el('div','quiz-box');box.append(el('p','',l.quiz.question));
-    const choices=[];
-    const fb=el('div','quiz-feedback');fb.setAttribute('role','status');
-    function show(i){
-      choices.forEach((b,j)=>{b.classList.toggle('correct',i===l.quiz.answer&&i===j);b.classList.toggle('incorrect',i===j&&i!==l.quiz.answer);b.setAttribute('aria-pressed',String(i===j));});
-      const valid=i===l.quiz.answer;
-      fb.replaceChildren(el('strong','',valid?'Správně! ✦':'Skoro, zkus to znovu.'),document.createTextNode(valid?l.quiz.explanation:'Zvaž, v čem se možnosti liší. Vrať se k vysvětlení výše.'));
+    if(l.pitfall){header('Na co si dát pozor');root.append(el('div','pitfall',l.pitfall));}
+    if(quizItems.length){
+      header('Ověř si znalosti','quizStart');
+      root.append(el('p','quiz-intro','Procvičovací otázky k této lekci. Po každé odpovědi uvidíš vysvětlení. Nejde o skutečné zkouškové otázky.'));
+      root.append(buildQuiz(l,quizItems));
     }
-    (l.quiz.choices||[]).forEach((c,i)=>{
-      const b=el('button','quiz-choice');b.type='button';b.setAttribute('aria-pressed','false');
-      b.append(el('span','letter',String.fromCharCode(65+i)+'.'),el('span','',c));b.addEventListener('click',()=>{answers[l.id]=i;save();show(i);});choices.push(b);box.append(b);
-    });
-    box.append(fb);
-    if(Number.isInteger(answers[l.id])&&choices[answers[l.id]])show(answers[l.id]);
-    return box;
+    const checks=el('div','official-checks');
+    (l.officialChecks||[]).forEach(link=>{const a=sourceLink(link);if(a)checks.append(a);});
+    if(checks.childElementCount){
+      header('Oficiální ověření znalostí');
+      root.append(el('p','body-text','Doplňkové procvičování na Microsoft Learn. Odkazy vedou přímo na jejich web; nejde o vlastní otázky Atlasu.'));
+      root.append(checks);
+    }
+    const related=relatedLinks(allRelated(l));
+    if(related.childElementCount){header('Související lekce');root.append(related);}
+    const sources=el('div','sources');(l.links||[]).forEach(link=>{const a=sourceLink(link);if(a)sources.append(a);});
+    if(sources.childElementCount){header('Další materiály');root.append(sources);}
+  }
+  function getQuizItems(l){
+    const list=Array.isArray(l.quizzes)&&l.quizzes.length?l.quizzes:l.quiz?[l.quiz]:[];
+    return list.filter(q=>q&&typeof q.question==='string'&&Array.isArray(q.choices)&&q.choices.length>1&&Number.isInteger(q.answer)&&q.answer>=0&&q.answer<q.choices.length);
+  }
+  function buildQuiz(l,items){
+    const box=el('div','quiz-box quiz-attempt');
+    // Bind persisted answers to the exact set (prompt, choices and solution).
+    // If questions change, keep reading progress but start a fresh test.
+    const quizSignature=JSON.stringify(items.map(q=>[q.question,q.choices,q.answer]));
+    let attempt=quizAttempts[l.id];
+    const isLegacy=!(Array.isArray(l.quizzes)&&l.quizzes.length);
+    if(!attempt||attempt.signature!==quizSignature||!Array.isArray(attempt.selected)){
+      const selected=Array(items.length).fill(null);
+      if(isLegacy&&Number.isInteger(answers[l.id])&&answers[l.id]>=0&&answers[l.id]<items[0].choices.length)selected[0]=answers[l.id];
+      attempt={signature:quizSignature,selected,index:0};
+      quizAttempts[l.id]=attempt;
+      save();
+    }
+    attempt.selected=items.map((q,i)=>Number.isInteger(attempt.selected[i])&&attempt.selected[i]>=0&&attempt.selected[i]<q.choices.length?attempt.selected[i]:null);
+    let index=Number.isInteger(attempt.index)?Math.max(0,Math.min(items.length-1,attempt.index)):0;
+    const count=()=>attempt.selected.filter(v=>v!==null).length;
+    const correct=()=>attempt.selected.filter((v,i)=>v===items[i].answer).length;
+    function selectQuestion(i){
+      index=Math.max(0,Math.min(items.length-1,i));attempt.index=index;save();render(true);
+    }
+    function render(focusQuestion=false,focusNext=false){
+      box.replaceChildren();
+      const answered=count(),score=correct(),q=items[index],selected=attempt.selected[index];
+      const head=el('div','quiz-head');
+      const counter=el('div','quiz-counter',`OTÁZKA ${fmt(index+1)} / ${fmt(items.length)}`);
+      const result=el('div','quiz-result',`${answered} z ${items.length} zodpovězeno · ${score} správně`);
+      result.setAttribute('role','status');
+      head.append(counter,result);box.append(head);
+      const nav=el('div','quiz-nav');nav.setAttribute('aria-label','Navigace otázek');
+      items.forEach((item,i)=>{
+        const dot=el('button','quiz-dot',i+1);dot.type='button';
+        const chosen=attempt.selected[i];dot.classList.toggle('answered',chosen!==null);dot.classList.toggle('correct',chosen===item.answer);dot.classList.toggle('incorrect',chosen!==null&&chosen!==item.answer);
+        dot.setAttribute('aria-current',i===index?'step':'false');dot.setAttribute('aria-label',`Otázka ${i+1}${chosen===null?', nezodpovězena':chosen===item.answer?', správně':', nesprávně'}`);
+        dot.addEventListener('click',()=>selectQuestion(i));nav.append(dot);
+      });
+      box.append(nav);
+      const question=el('h4','quiz-question',q.question);question.tabIndex=-1;box.append(question);
+      q.choices.forEach((choice,i)=>{
+        const b=el('button','quiz-choice');b.type='button';b.setAttribute('aria-pressed',String(selected===i));
+        if(selected!==null){b.classList.toggle('correct',i===q.answer);b.classList.toggle('incorrect',i===selected&&i!==q.answer);b.disabled=true;}
+        const suffix=selected!==null&&i===q.answer?'✓':selected!==null&&i===selected?'×':'';
+        b.append(el('span','letter',String.fromCharCode(65+i)+'.'),el('span','',choice),el('span','choice-state',suffix));
+        b.addEventListener('click',()=>{
+          if(attempt.selected[index]!==null)return;
+          attempt.selected[index]=i;attempt.index=index;
+          if(isLegacy)answers[l.id]=i;
+          save();render(false,true);
+        });box.append(b);
+      });
+      if(selected!==null){
+        const valid=selected===q.answer;
+        const feedback=el('div','quiz-feedback '+(valid?'feedback-correct':'feedback-incorrect'));
+        feedback.setAttribute('role','status');
+        feedback.append(el('strong','',valid?'Správně! ✦':'Nesprávně. Správná odpověď: '+String.fromCharCode(65+q.answer)+'.'),el('p','',q.explanation||'Podívej se na zvýrazněnou správnou odpověď.'));
+        const citation=sourceLink(q.source);
+        if(citation){const p=el('p','quiz-citation');p.append('Vysvětlení a souvislosti: ',citation);feedback.append(p);}
+        box.append(feedback);
+      }
+      if(answered===items.length){
+        const completed=el('div','quiz-completed');
+        completed.append(el('span','completed-icon',score===items.length?'✦':'◈'),el('strong','',`Test dokončen: ${score}/${items.length} (${Math.round(score/items.length*100)} %)`),el('p','',score===items.length?'Výborně! Prošla jsi všemi otázkami bez chyby.':'Vrať se k chybným odpovědím nebo si zkus test znovu.'));
+        box.append(completed);
+      }
+      const controls=el('div','quiz-controls');
+      const retry=el('button','quiz-retry','↻ Zkusit znovu');retry.type='button';retry.disabled=answered===0;
+      retry.addEventListener('click',()=>{attempt.selected=Array(items.length).fill(null);attempt.index=0;if(isLegacy)delete answers[l.id];index=0;save();render(true);});
+      const previous=el('button','quiz-prev','← Předchozí');previous.type='button';previous.disabled=index===0;previous.addEventListener('click',()=>selectQuestion(index-1));
+      const next=el('button','quiz-next',index===items.length-1?'Na začátek ↺':'Další →');next.type='button';next.disabled=items.length===1;
+      next.addEventListener('click',()=>selectQuestion(index===items.length-1?0:index+1));
+      controls.append(retry,previous,next);box.append(controls);
+      if(focusQuestion)question.focus({preventScroll:true});
+      if(focusNext)next.disabled?retry.focus({preventScroll:true}):next.focus({preventScroll:true});
+    }
+    render();return box;
   }
   $('catalogToggle').addEventListener('click',()=>{$('catalog').hidden?openCatalog():closeCatalog();});
   $('closeCatalog').addEventListener('click',()=>{closeCatalog();$('catalogToggle').focus();});

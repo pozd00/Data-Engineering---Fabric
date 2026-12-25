@@ -95,6 +95,149 @@
         "caption": "Pracovní prostor: vyberte položku typu Lakehouse, pod níž se nachází SQL analytics endpoint.",
         "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
       }
+    ],
+    "sections": [
+      {
+        "heading": "Jeden dopravní problém, několik různých nástrojů",
+        "paragraphs": [
+          "Představ si městského dopravce, který chce zjistit, zda se kvůli zpoždění spojů mění počet prodaných jízdenek. Prodeje zapisuje pokladní systém, polohu vozidel posílá API a informace o linkách má v samostatném číselníku. Jedna databáze nebo jeden excelový soubor tuto práci pohodlně nevyřeší: zdroje potřebujeme přenést, sjednotit, uložit a nakonec analyzovat.",
+          "Microsoft Fabric spojuje tyto kroky do cloudové platformy typu SaaS. Nemusíme ručně sestavovat vlastní servery pro každou činnost. Stále ale musíme rozhodnout, jak budou data proudit, k čemu jsou určena a kdo je smí číst."
+        ],
+        "related": [
+          2,
+          4,
+          8
+        ]
+      },
+      {
+        "heading": "Kde data bydlí a kde se pracuje",
+        "paragraphs": [
+          "OneLake je společné logické datové jezero organizace. Když do něj uložíme soubor pozorování autobusů, další podporované výpočetní nástroje mohou pracovat se stejnými daty. Shortcut může odkázat na existující umístění: přístup k datům tím získáme, ale samostatnou kopii nevytvoříme. Pokud původní data zmizí nebo se změní oprávnění, ovlivní to i odkaz.",
+          "Workspace je naproti tomu prostor pro organizaci práce: obsahuje například lakehouse, notebooky, pipeline a modely. Tenant zahrnuje organizační nastavení a spravuje identity. Domain seskupuje související workspace podle oblasti. Nejde o čtyři názvy pro jedno úložiště."
+        ],
+        "related": [
+          2,
+          10
+        ]
+      },
+      {
+        "heading": "Co se stane, když spustím notebook",
+        "paragraphs": [
+          "Uložené soubory samy o sobě nepotřebují spustit žádný výpočet. Jakmile notebook začne transformovat data, vyžaduje výpočetní prostředky. Ty poskytuje capacity. Jeden sdílený fond může využívat několik týmů zároveň. Notebook tedy může mít správný kód a přesto čekat nebo mít problém s kapacitou.",
+          "Data Factory se hodí k přenosu a orchestraci, Data Engineering ke zpracování, Warehouse a SQL endpoint k analytickým dotazům, Power BI k sémantické interpretaci a vizualizaci, RTI k práci s událostmi. Volíme podle úlohy, ne podle toho, který nástroj je nejnovější."
+        ],
+        "related": [
+          6,
+          12,
+          14,
+          15
+        ]
+      },
+      {
+        "heading": "Od zdroje k odpovědi",
+        "paragraphs": [
+          "U našeho dopravce může pipeline přenést včerejší prodeje, notebook vyčistí čas a částku, lakehouse uchová připravené tabulky a sémantický model spočítá výnos podle linek. Každý krok má své místo. Při chybě se proto nejprve ptáme: Selhalo připojení ke zdroji, výpočet, uložení výsledku, oprávnění, nebo samotná definice ukazatele?",
+          "Stejný princip bude procházet všemi lekcemi. Nejdříve porozumíme úložišti, potom vrstvám a integraci a nakonec analytice, správě a nákladům. Při procvičování pouze prohlížíme dokumentaci nebo bezpečné demo; univerzitní kapacitu řídí pravidla vyučujících."
+        ],
+        "related": [
+          2,
+          3,
+          11,
+          18
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Dopravní podnik chce, aby datoví inženýři, analytici a autoři reportů používali stejnou platformu. Co jim Fabric nabízí?",
+        "choices": [
+          "Propojené analytické prostředí se sdílenými daty a správou",
+          "Pouze nástroj pro vizualizaci napojený na externí výpočet",
+          "Samostatnou databázi, kterou je nutné exportovat pro každou profesi"
+        ],
+        "answer": 0,
+        "explanation": "Fabric sdružuje analytické služby nad společným prostředím; jednotlivé role mohou spolupracovat místo přesunů mezi izolovanými nástroji.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/introduction-end-analytics-use-microsoft-fabric/5-knowledge-check"
+        }
+      },
+      {
+        "question": "Inženýr má z API stáhnout údaje o zpoždění a pravidelně je zpracovat. Která část Fabric je primárně určená k integraci a orchestraci dat?",
+        "choices": [
+          "Data Factory",
+          "Data Science",
+          "Power BI"
+        ],
+        "answer": 0,
+        "explanation": "Data Factory poskytuje nástroje pro načítání, transformaci a řízení běhů. Power BI řeší hlavně analytický model a prezentaci, Data Science modely strojového učení.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/introduction-end-analytics-use-microsoft-fabric/5-knowledge-check"
+        }
+      },
+      {
+        "question": "Co je OneLake ve vztahu k workspace?",
+        "choices": [
+          "Jeden samostatný databázový server založený pro každý notebook",
+          "Výpočetní služba, která určuje počet současných notebooků",
+          "Společná datová vrstva organizace; workspace seskupuje analytické položky a přístup"
+        ],
+        "answer": 2,
+        "explanation": "OneLake zajišťuje sjednocené úložiště, workspace je organizační oblast. Výkon a zdroje řeší capacity.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/administer-fabric/2-fabric-architecture"
+        }
+      },
+      {
+        "question": "Tým má dva workspace na stejné F8 kapacitě. Který závěr je správný?",
+        "choices": [
+          "Počet workspace určuje, kolik dat může OneLake uložit",
+          "Oba mohou spotřebovávat výpočetní kapacitu stejného sdíleného prostředku",
+          "Každý workspace automaticky obdrží vlastní F8"
+        ],
+        "answer": 1,
+        "explanation": "Capacity je sdílený výpočetní prostředek; workspace je organizační jednotka a neuděluje vlastní CPU nebo CU.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/enterprise/licenses"
+        }
+      },
+      {
+        "question": "Která dvojice nejlépe vyjadřuje rozdíl mezi OneLake a Power BI?",
+        "choices": [
+          "OneLake spouští Spark; Power BI spravuje výpočetní capacity",
+          "OneLake ukládá či zpřístupňuje data; Power BI modeluje a prezentuje výsledky",
+          "OneLake vytváří reporty; Power BI ukládá všechny původní soubory"
+        ],
+        "answer": 1,
+        "explanation": "Úložiště je oddělené od analytické vrstvy: stejný datový základ lze využít pro více modelů a reportů.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/microsoft-fabric-overview"
+        }
+      },
+      {
+        "question": "Čí úkol je rozhodnout, jak z neúplných záznamů zastávek vyrobit spolehlivou tabulku pro analýzu?",
+        "choices": [
+          "Autora reportu, který musí neplatné řádky smazat přímo ze zdroje",
+          "Výhradně správce tenantů, který musí záznamy opravit ručně",
+          "Datového inženýra, který navrhne transformační a validační postup"
+        ],
+        "answer": 2,
+        "explanation": "Datový inženýr odpovídá za datový tok a kvalitu. Správce řeší infrastrukturu a oprávnění; analytik pracuje s připravenými daty.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/introduction-end-analytics-use-microsoft-fabric/3-data-team"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "Fabric – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/introduction-end-analytics-use-microsoft-fabric/5-knowledge-check"
+      }
     ]
   },
   {
@@ -197,6 +340,146 @@
         "url": "payment-fields.jpg",
         "caption": "Notebook → Datové položky → OneLake → Tables → dbo → bronze_platba. Výřez ukazuje názvy sloupců, ne uložené záznamy.",
         "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Soubor ještě není databázová tabulka",
+        "paragraphs": [
+          "Dopravce obdrží export events.csv se sloupci vehicle_id, route_id a delay_seconds. CSV pouze uchovává řádky textu. Pokud se v jednom poli objeví 'neznámé', soubor tím nepřestane být souborem. Pro analytiku ale potřebujeme znát datové typy, schéma a způsob čtení.",
+          "Data lake tradičně umožňuje uložit libovolný soubor; warehouse je organizovaný pro tabulkovou analytiku. Lakehouse spojuje oba přístupy. Ve Fabric uvidíš dvě oblasti: Files pro soubory různých formátů a Tables pro rozpoznané tabulky, jejichž standardním formátem je Delta Lake."
+        ],
+        "related": [
+          1,
+          7
+        ]
+      },
+      {
+        "heading": "Jak se z CSV stane Delta tabulka",
+        "paragraphs": [
+          "Při prvním načtení uložíme originální CSV do Files. Transformace přečte řádky, ověří typy a zapíše například silver_vehicle_events do Tables. Fyzicky se při tom mohou vytvořit soubory Parquet společně s transakčním logem Delta; log a soubory dohromady říkají, jak má tabulka právě vypadat.",
+          "Neznamená to, že jsme soubor pouze přejmenovali. Nová tabulka má schéma a stav. U logické tabulky lze využívat filtry, spojení a konzistentní snímky. Původní soubor zůstává samostatným vstupem, ze kterého můžeme výsledek znovu připravit."
+        ],
+        "related": [
+          3,
+          6,
+          7
+        ]
+      },
+      {
+        "heading": "Dvě cesty práce nad stejnými daty",
+        "paragraphs": [
+          "SQL analytics endpoint lakehouse vzniká automaticky a vystavuje připravené Delta tabulky pro T-SQL čtení. Analytik může použít SELECT route_id, AVG(delay_seconds) FROM silver_vehicle_events GROUP BY route_id, vytvářet podporované views a nastavovat SQL oprávnění. Přes toto rozhraní ale nemůže měnit základní Delta tabulku pomocí UPDATE nebo INSERT.",
+          "Existuje i notebook a Spark SQL, které pracují jiným výpočetním mechanismem. Podporovaný zápis Delta tabulky je možný v notebooku, ale ve školním projektu platí zákaz Spark; připadá v úvahu pouze povolený nástroj. Nezaměňuj možnosti SQL endpointu s možnostmi Warehousu nebo provozní SQL Database."
+        ],
+        "related": [
+          6,
+          10,
+          17
+        ]
+      },
+      {
+        "heading": "Tabulka pro analytika a tabulka pro report",
+        "paragraphs": [
+          "Přestože SQL endpoint dokáže výpočet provést, výsledek pro business může potřebovat opakovatelnou definici ukazatele. Power BI semantic model definuje vztahy a míry, například průměr zpoždění při zvolené lince. Direct Lake je jedním z režimů, ne náhradou samotného modelu.",
+          "Prakticky si v Lakehouse Explorer všimni, že Files a Tables jsou dvě různá zobrazení. Přepnutí na SQL analytics endpoint mění způsob práce, ne fyzické místo úplně nového úložiště. Pokud v Tables tabulka není, nečekej, že se prostý CSV soubor sám objeví v T-SQL dotazu."
+        ],
+        "related": [
+          14,
+          18
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Soubor stops.csv byl nahrán do Files v lakehousu. Jaký další krok zajistí, aby šlo data standardně dotazovat přes SQL analytics endpoint?",
+        "choices": [
+          "Založit nový SQL analytics endpoint a nic dalšího nedělat",
+          "Přejmenovat příponu souboru z .csv na .delta",
+          "Převést jej podporovaným nástrojem na Delta tabulku v Tables"
+        ],
+        "answer": 2,
+        "explanation": "Files pojme obecné soubory; SQL analytics endpoint lakehousu pracuje s Delta tabulkami, nikoli libovolným CSV.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-lakehouses/6-knowledge-check"
+        }
+      },
+      {
+        "question": "Která vlastnost odlišuje lakehouse od běžného úložiště souborů?",
+        "choices": [
+          "Nemožnost ukládat nestrukturované soubory",
+          "Povinnost ukládat všechna data jako CSV",
+          "Propojení souborové vrstvy se spravovanými tabulkami a analytickými rozhraními"
+        ],
+        "answer": 2,
+        "explanation": "Lakehouse umožňuje souborové formáty i tabulkovou vrstvu. Právě kombinace úložiště a tabulkových rozhraní je podstatná.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-lakehouses/6-knowledge-check"
+        }
+      },
+      {
+        "question": "Analytik chce zjistit počet jízd v Delta tabulce přes T-SQL. Který příkaz je v SQL analytics endpointu lakehousu vhodný?",
+        "choices": [
+          "SELECT COUNT(*) FROM trips",
+          "UPDATE trips SET line = 22",
+          "INSERT INTO trips VALUES (...)"
+        ],
+        "answer": 0,
+        "explanation": "Pro podkladové Delta tabulky má lakehouse endpoint režim čtení. SELECT je vhodný, přímé INSERT/UPDATE nikoli.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/get-started-lakehouses/4-explore-data-lakehouse"
+        }
+      },
+      {
+        "question": "Opravy záznamů se zapisují pomocí podporovaného Delta writeru. Jakou roli má odpovídající lakehouse SQL analytics endpoint?",
+        "choices": [
+          "Čtení a analytické dotazy nad dostupnými tabulkami; nikoli přímý zápis do nich",
+          "Zajišťuje automatickou validaci každého vstupního záznamu",
+          "Převádí všechny soubory Files na Tables po každém zápisu"
+        ],
+        "answer": 0,
+        "explanation": "SQL endpoint je přístupová vrstva; writer vytváří a mění Delta data a DQ musí zajistit vlastní logika.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/get-started-lakehouses/4-explore-data-lakehouse"
+        }
+      },
+      {
+        "question": "Inženýr chce data z jiného lakehousu číst bez vytváření další plné kopie. Co dává smysl zvážit?",
+        "choices": [
+          "Dataflow, který každý den uloží stejnou novou kopii",
+          "OneLake shortcut",
+          "Export celé tabulky do každého workspace"
+        ],
+        "answer": 1,
+        "explanation": "Shortcut zpřístupňuje data odkazem, když je podporován a jsou splněna oprávnění. K vlastní kopii by byl třeba jiný postup.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/get-started-lakehouses/3-work-lakehouse"
+        }
+      },
+      {
+        "question": "Analytik vytvoří Power BI model a chce co nejlépe využít již uložené tabulky v OneLake bez běžného importu všech dat do modelu. Co zváží?",
+        "choices": [
+          "Spark SQL cache jako sémantický model",
+          "Direct Lake, jsou-li splněny jeho podmínky",
+          "CSV export pro každou vizualizaci"
+        ],
+        "answer": 1,
+        "explanation": "Direct Lake je režim úložiště sémantického modelu, který používá podporované tabulky OneLake bez běžné kopie typu Import. Neřeší sám obchodní vztahy ani oprávnění.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/describe-medallion-architecture/4-query-report-data"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "Lakehouse – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/get-started-lakehouses/6-knowledge-check"
       }
     ]
   },
@@ -307,6 +590,146 @@
         "caption": "Vazba platba → pohledávka → kontrola; částky plateb a vratek se agregují odděleně, aby spojení nevynásobilo řádky.",
         "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
       }
+    ],
+    "sections": [
+      {
+        "heading": "Proč nestačí načíst data přímo do reportu",
+        "paragraphs": [
+          "V dopravním exportu může být zpoždění jednou uvedené jako '120', podruhé jako '2 min' a potřetí prázdné. Kdyby report každou hodnotu zpracoval vlastním způsobem, výsledky dvou analytiků by se mohly lišit. A pokud později zjistíme chybu v převodu minut, potřebujeme mít původní záznam, abychom ji opravili.",
+          "Medallion architecture rozděluje tuto cestu podle účelu dat. Bronze uchovává zdroj, Silver data připravuje a Gold z nich sestavuje analytické produkty. Jde o logické vrstvy: mohou být v samostatných lakehouse, workspace nebo schématech. Samotné pojmenování bronze_ či silver_ ale nevytváří zabezpečení."
+        ],
+        "related": [
+          2,
+          10
+        ]
+      },
+      {
+        "heading": "Bronze: uchovat důkazy a původ",
+        "paragraphs": [
+          "V Bronze necháme text '2 min' bez nevratného převodu a uložíme informaci o zdroji, čase načtení a dávce. Pokud data pocházejí z denního API snímku, musíme rozlišit okamžik pozorování od okamžiku získání. To pomáhá při opakovaném načtení, při chybě i při porovnání historie.",
+          "Důležité je vědět, zda máme skutečně uchovanou historickou kopii, nebo pouze shortcut na měnitelný zdroj. Odkaz nezaručuje stejný obsah o měsíc později."
+        ],
+        "related": [
+          4,
+          7,
+          9
+        ]
+      },
+      {
+        "heading": "Silver: jednoznačný význam dat",
+        "paragraphs": [
+          "Silver převede různé jednotky zpoždění do sekund, datum do zvoleného časového standardu a sjednotí kódy linek. Definujeme granularitu řádku, například jedno pozorování konkrétního vozidla v čase, a zkontrolujeme klíče a případné vazby. Pokud číselník nezná kód linky, musí existovat pravidlo: chyba, neznámá hodnota či jiný výsledek podle významu.",
+          "Chybějící údaj nemusí znamenat totéž jako nula a duplicita může představovat opakovanou zprávu nebo skutečně další událost. Při rozporu nesmíme automaticky vybrat první řádek bez pravidla. Citlivé údaje o cestujících chráníme podle příslušných požadavků."
+        ],
+        "related": [
+          7,
+          10
+        ]
+      },
+      {
+        "heading": "Gold: připravit odpověď",
+        "paragraphs": [
+          "Gold může obsahovat průměrné zpoždění podle linky a hodiny, případně detailní faktovou tabulku propojenou s dimenzemi. Zvolíme přitom, co počítáme: počet pozorování není počet vozidel. Definice KPI závisí na business otázce, nikoli pouze na existujících sloupcích.",
+          "Pokud se později změní definice průměrného zpoždění, dobře navržený Silver zůstane využitelný a upravíme převážně analytickou logiku. Pokud naopak zjistíme špatný převod jednotek, vrátíme se k Bronze a Silver sestavíme znovu. Architektura tak usnadňuje opravy a reprodukovatelnost. Ve školním projektu se držíme rozsahu povoleného vyučujícími, i když obecný Fabric podporuje všechny vrstvy."
+        ],
+        "related": [
+          8,
+          14,
+          18
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Od poskytovatele přicházejí CSV soubory s různými typy datumů. Co je typická první vrstva medallion architektury?",
+        "choices": [
+          "Silver – rovnou agregovat příjmy podle měsíců",
+          "Gold – odstranit původní soubory po výpočtu reportu",
+          "Bronze – uchovat surové vstupy s informací o původu"
+        ],
+        "answer": 2,
+        "explanation": "Bronze představuje opakovatelný vstup pro další zpracování. Silver sjednotí data a Gold připraví výstupy pro uživatele.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/describe-medallion-architecture/2-describe-medallion-architecture"
+        }
+      },
+      {
+        "question": "Tým ukládá verze transformačních notebooků a kontraktů. Co mu to v medallion architektuře umožní?",
+        "choices": [
+          "Dohledat změnu logiky a nasadit ověřenou verzi do dalšího prostředí",
+          "Nahrazení všech validačních testů historií změn",
+          "Automaticky zaručit, že mezi vrstvami probíhá přesun dat"
+        ],
+        "answer": 0,
+        "explanation": "Git verzoval definice a kód, nikoli automaticky obsah tabulek. Nasazování i kontrola kvality zůstávají samostatnými kroky.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/describe-medallion-architecture/7-knowledge-check"
+        }
+      },
+      {
+        "question": "Kam patří ověření povinných klíčů, sjednocení typů, deduplikace a normalizace číselníků?",
+        "choices": [
+          "Do Silver po zachování původního vstupu v Bronze",
+          "Výhradně do zdrojové provozní databáze",
+          "Do Gold až poté, co byl sestaven celý report"
+        ],
+        "answer": 0,
+        "explanation": "Silver poskytuje vyčištěná, konzistentní data. Pozdější Gold nemá být první místo, kde se opravují základní nekonzistence.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/describe-medallion-architecture/2-describe-medallion-architecture"
+        }
+      },
+      {
+        "question": "V surové tabulce jsou dvě stejné platby. Proč neodstranit duplicitu už v Bronze beze stopy?",
+        "choices": [
+          "Protože všechny duplicitní záznamy musí být vždy započítány do Gold",
+          "Protože by se ztratila evidence původního vstupu a možnost znovu ověřit, co zdroj poskytl",
+          "Protože Delta Lake neumí ukládat duplikované klíče"
+        ],
+        "answer": 1,
+        "explanation": "Bronze chrání věrnost zdroje. V Silver se podle kontraktu rozhodne, zda jde o přesnou duplicitu či konflikt pod stejným klíčem.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/describe-medallion-architecture/2-describe-medallion-architecture"
+        }
+      },
+      {
+        "question": "Jaký výstup je příkladem Gold, pokud se měří výkonnost MHD?",
+        "choices": [
+          "Původní JSON bez parsování",
+          "Suma tržeb a počet kontrol podle měsíce a dopravce, s jasnou definicí metrik",
+          "Seznam řádků s povinnými klíči, ale ještě bez standardizace"
+        ],
+        "answer": 1,
+        "explanation": "Gold je datová sada optimalizovaná pro konkrétní obchodní otázky; může obsahovat dimenzionální model i agregace.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/describe-medallion-architecture/2-describe-medallion-architecture"
+        }
+      },
+      {
+        "question": "Co je při návrhu medallion architektury obecně správně?",
+        "choices": [
+          "Bronze, Silver a Gold musejí být vždy tři různé produkty Microsoft",
+          "Stačí přejmenovat tabulku na silver_, aby měla ověřenou kvalitu",
+          "Vrstvy definují kvalitu a účel; zvolená technologie a fyzické členění závisí na požadavcích"
+        ],
+        "answer": 2,
+        "explanation": "Medallion je logické členění. Přesná implementace se rozhoduje podle správy, izolace a pracovních pravidel. Názvem samotným se kvalita nezíská.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/describe-medallion-architecture/3-implement-medallion-archecture-fabric"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "Medallion – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/describe-medallion-architecture/7-knowledge-check"
+      }
     ]
   },
   {
@@ -396,6 +819,157 @@
       8,
       9,
       15
+    ],
+    "sections": [
+      {
+        "heading": "Výběr nástroje začíná požadavkem",
+        "paragraphs": [
+          "Dopravce potřebuje čtyři různé vstupy: kompletní číselník linek, denní export prodejů, referenční tabulku z jiného úložiště a téměř živé pozice vozidel. Kdybychom pro vše nastavili nepřetržité kopírování, zbytečně bychom spotřebovávali prostředky. Kdybychom naopak vše načetli jednou, živé zpoždění by nebylo aktuální.",
+          "U každého zdroje rozhodujeme o čerstvosti, objemu, potřebě vlastní historické kopie, možnostech konektoru a nákladech. Teprve podle toho vybíráme správný nástroj."
+        ],
+        "related": [
+          1,
+          12,
+          15
+        ]
+      },
+      {
+        "heading": "Kopírování, odkazy a průběžná replika",
+        "paragraphs": [
+          "Úplný export číselníku lze načíst Copy jobem, který řeší samostatný přenos. Pokud po kopírování prodejů potřebujeme spustit kontrolní notebook, použijeme Copy activity jako krok pipeline. Mapping při kopírování může převést přiřazení sloupců, nenahrazuje ale složitá pravidla kvality.",
+          "Shortcut je vhodný, když již někde existují podporovaná data a chceme je číst bez vlastní kopie. Mirroring je jiná věc: udržuje analytickou repliku podporovaného zdroje, typicky s počátečním snímkem a dalšími změnami. Eventstream se hodí při kontinuálním toku událostí. Nejde o různé názvy pro stejnou Copy activity."
+        ],
+        "related": [
+          8,
+          9,
+          15
+        ]
+      },
+      {
+        "heading": "ETL a ELT: kde probíhá změna",
+        "paragraphs": [
+          "ETL znamená extrakci, transformaci a následné načtení do cíle. Dataflow Gen2 umožňuje vizuální transformace pomocí Power Query. ELT nejdřív načte data do cílové platformy a pak je převádí, například notebookem z Bronze do Silver. Výběr ovlivňuje, kde uchováváme originál, jak snadno opakujeme výpočet a které prostředky transformace spotřebovává.",
+          "Samotný jazyk nebo nástroj neurčuje, že musí jít o ETL nebo ELT. Rozhoduje skutečné pořadí ve vztahu k cílovému systému."
+        ],
+        "related": [
+          3,
+          5,
+          6
+        ]
+      },
+      {
+        "heading": "Co se načítá při dalších bězích",
+        "paragraphs": [
+          "Full load pokaždé čte celý vymezený dataset. Incremental load se snaží přenášet jen změny od kontrolního bodu. Mohli bychom použít sloupec updated_at, ale musíme ošetřit shodné časy, pozdní změny i opakované spuštění. CDC je mechanismus zachycení změn; pouhý filtr podle času nemusí objevit odstraněný řádek.",
+          "Když se při načtení prodejů proces přeruší po polovině, opakovaný append může první polovinu zdvojit. Potřebujeme identifikaci dávky, vhodnou strategii zápisu nebo kontrolu již zpracovaných klíčů. Ve školní práci navíc záleží na povolených zdrojích, frekvenci a nástrojích. Zde se učíme jejich obecný účel, nikoli automaticky povolenou implementaci."
+        ],
+        "related": [
+          7,
+          8,
+          11,
+          12
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Meteorologické tabulky jsou už uložené v podporovaném externím úložišti. Výpočet je má číst bez další plné kopie. Co zvážit?",
+        "choices": [
+          "Copy job s každodenní plnou kopií",
+          "OneLake shortcut",
+          "Mirroring libovolného CSV souboru"
+        ],
+        "answer": 1,
+        "explanation": "Shortcut je odkaz na data, nikoli automaticky další samostatná kopie ani obecná replika databáze.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/discover-data-onelake/6-knowledge-check"
+        }
+      },
+      {
+        "question": "Chceš jednou denně přenést tabulku ze zdroje, bez složité transformace nebo navazujících aktivit. Který nástroj je nejpřímější?",
+        "choices": [
+          "Sémantický model",
+          "Copy job",
+          "Eventhouse"
+        ],
+        "answer": 1,
+        "explanation": "Copy job slouží k přímému přesunu dat. Eventhouse je skladiště pro provozní analytiku, sémantický model je analytická abstrakce.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/data-factory/decision-guide-data-movement"
+        }
+      },
+      {
+        "question": "Denní dávka má kopírovat data, ověřit výsledek, potom spustit transformační notebook a při chybě odeslat upozornění. Co je vhodné?",
+        "choices": [
+          "Data pipeline s Copy a dalšími activities",
+          "Samostatný shortcut",
+          "Direct Lake model"
+        ],
+        "answer": 0,
+        "explanation": "Pipeline řídí závislosti a tok práce. Shortcut poskytuje přístup k datům a Direct Lake řeší režim analytického modelu.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/use-data-factory-pipelines-fabric/7-knowledge-check"
+        }
+      },
+      {
+        "question": "Který scénář je ELT vzhledem k cílovému lakehousu?",
+        "choices": [
+          "Pouze uložit soubor a nikdy jej nezpracovat",
+          "Nejprve data vyčistit mimo lakehouse, potom uložit pouze hotovou tabulku",
+          "Nejprve uložit surový vstup do Bronze, potom jej uvnitř platformy vyčistit do Silver"
+        ],
+        "answer": 2,
+        "explanation": "ELT znamená Extract–Load–Transform. Pořadí transformace a načtení se vztahuje ke konkrétnímu cíli.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/data-factory/decision-guide-data-movement"
+        }
+      },
+      {
+        "question": "Změny v tabulce vstupenek se vybírají podle aktualizačního timestampu. Které pravidlo zvyšuje spolehlivost přírůstkové dávky?",
+        "choices": [
+          "Ukládat potvrzenou kontrolní hodnotu až po úspěšném zpracování a řešit opakování",
+          "Posunout kontrolní hodnotu před začátkem běhu bez ohledu na výsledek",
+          "Před každou dávkou smazat zdrojovou tabulku"
+        ],
+        "answer": 0,
+        "explanation": "Watermark nesmí přeskočit neúspěšně zpracované změny. Strategie musí řešit i aktualizace, mazání a pozdní příchody.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/data-factory/what-is-copy-job"
+        }
+      },
+      {
+        "question": "Aplikace posílá mnoho událostí průběžně a analytici potřebují reagovat téměř okamžitě. Která kategorie nástroje odpovídá požadavku?",
+        "choices": [
+          "Git integration pro tabulky",
+          "Ruční export CSV jednou měsíčně",
+          "Eventstream pro průběžné směrování a zpracování událostí"
+        ],
+        "answer": 2,
+        "explanation": "Eventstream řeší proud dat. Pro školní sdílenou kapacitu se musí navíc posoudit, zda je tato funkce podle zadání povolená.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/data-factory/decision-guide-data-movement"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "OneLake – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/discover-data-onelake/6-knowledge-check"
+      },
+      {
+        "label": "Dataflow Gen2 – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/use-dataflow-gen-2-fabric/6-knowledge-check"
+      },
+      {
+        "label": "Pipelines – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/use-data-factory-pipelines-fabric/7-knowledge-check"
+      }
     ]
   },
   {
@@ -483,6 +1057,147 @@
       8,
       12,
       13
+    ],
+    "sections": [
+      {
+        "heading": "Převod dat bez psaní celé transformační aplikace",
+        "paragraphs": [
+          "Máme CSV soubory prodeje a číselník typů jízdenek. V exportu jsou ceny jako text, některé názvy mají mezery a číselník obsahuje popisy. Jednou možností je vlastní program, druhou Dataflow Gen2, kde sestavíme sled transformačních kroků v Power Query.",
+          "Každá operace v editoru odpovídá kroku v jazyce M. Nemusíme ho psát ručně, můžeme však otevřít Advanced editor a podívat se, co se skutečně provede. Dataflow je především nástroj pro načtení, tabulkové transformace a uložení výsledku. Neřeší automaticky všechny požadavky na orchestraci více objektů."
+        ],
+        "related": [
+          4,
+          6,
+          8
+        ]
+      },
+      {
+        "heading": "Aplikované kroky mají své pořadí",
+        "paragraphs": [
+          "Pokud cenu nejprve převedeme na číslo, můžeme poté počítat součet. Jestliže už před převodem odstraníme všechny nečíselné hodnoty bez kontroly, ztratíme přehled o chybě. Správný postup může být trim textu, výběr typu, oddělení chyb a až potom samotné agregace. V Applied steps se dá sledovat, jak se schéma a hodnoty mění.",
+          "Užitečné je rozlišit, zda náhled zobrazuje omezenou podmnožinu dat. Bez plného ověření nelze tvrdit, že celý zdroj používá správný typ."
+        ],
+        "related": [
+          3,
+          7
+        ]
+      },
+      {
+        "heading": "Append nebo Merge?",
+        "paragraphs": [
+          "Chceme-li spojit listopadové a prosincové prodeje se shodnými poli, použijeme Append: řádky přidáme pod sebe. Potřebujeme-li doplnit k ticket_type_id textový název, použijeme Merge podle klíče. Pokud má číselník dvě hodnoty pro stejný id, spojení může rozmnožit řádky a zvýšit započítaný výnos.",
+          "Před merge proto porovnáme unikátnost číselníku a typ klíče. Po spojení ověříme počty řádků a zacházení s chybějícími hodnotami. Query folding může některé změny přesunout na zdroj, což ovlivňuje výkon. Není zaručený pro každou operaci nebo konektor."
+        ],
+        "related": [
+          3,
+          12,
+          14
+        ]
+      },
+      {
+        "heading": "Kdy se transformační logika skutečně provede",
+        "paragraphs": [
+          "Náhled průvodce slouží k návrhu. Aby data skončila například v cílové tabulce, nastavíme Data destination a spustíme refresh nebo odpovídající aktivitu v pipeline. Pipeline může zajišťovat, že dataflow poběží až po splnění předpokladů, a následně provede kontrolu výsledku.",
+          "Jestli dataflow doběhl, zjistíme z monitoringu. Jestli má správná data, zjistíme kontrolními dotazy. Tato dvě ověření nezaměňuj. Dataflow Gen2 vysvětlujeme jako součást Fabric; v semestrálním projektu jej bez povolení vyučujících nespouštěj."
+        ],
+        "related": [
+          8,
+          11,
+          13
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Analytik bez zkušenosti se Sparkem chce načíst tabulky, sjednotit typy a odstranit nepotřebné sloupce pomocí vizuálního editoru. Co je vhodný nástroj?",
+        "choices": [
+          "Semantic model s DAX measures",
+          "Dataflow Gen2 využívající Power Query Online",
+          "Copy job bez transformačních kroků"
+        ],
+        "answer": 1,
+        "explanation": "Dataflow Gen2 nabízí low-code transformace v Power Query a zvolený datový cíl. Nevytváří automaticky obchodní model.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/use-dataflow-gen-2-fabric/6-knowledge-check"
+        }
+      },
+      {
+        "question": "Kde se v typickém scénáři Fabric nastavuje Dataflow Gen2 s cílovou tabulkou lakehousu?",
+        "choices": [
+          "V Eventhouse se nastaví KQL a poté se spustí Spark pool",
+          "V Power BI reportu se skryjí nežádoucí sloupce a data se sama uloží",
+          "V Data Factory se vytvoří dotaz, kroky Power Query a nastaví se data destination"
+        ],
+        "answer": 2,
+        "explanation": "Dataflow je samostatná položka Data Factory. Nastavení cíle určuje, kam se výsledek uloží.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/use-dataflow-gen-2-fabric/6-knowledge-check"
+        }
+      },
+      {
+        "question": "Po převodu textové hodnoty '12a' na celočíselný typ vznikla chyba. Jak by měl inženýr reagovat?",
+        "choices": [
+          "Nejdřív definovat pravidlo pro neplatnou hodnotu, poté ji ošetřit či evidovat chybu",
+          "Nahradit všechny chybné hodnoty nulou bez další kontroly",
+          "Změnit datový typ cílové tabulky vždy na binární"
+        ],
+        "answer": 0,
+        "explanation": "Typování je součást kvality dat. Náhradní nula má obchodní význam a nesmí být zavedena bez pravidla.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/use-dataflow-gen-2-fabric/3-explore-dataflows-gen-2"
+        }
+      },
+      {
+        "question": "Dva zdroje obsahují stejné sloupce, ale různé řádky. Jaký druh transformace Power Query se typicky použije ke spojení pod sebe?",
+        "choices": [
+          "Group By pouze podle data",
+          "Merge Queries podle klíče",
+          "Append Queries"
+        ],
+        "answer": 2,
+        "explanation": "Append přidává řádky ve sjednocené struktuře, zatímco Merge přidává související sloupce pomocí podmínek spojení.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/use-dataflow-gen-2-fabric/3-explore-dataflows-gen-2"
+        }
+      },
+      {
+        "question": "Některé filtry Power Query lze přesunout do podporovaného SQL zdroje. Jak se tento princip nazývá?",
+        "choices": [
+          "Time travel",
+          "Query folding",
+          "Row-level security"
+        ],
+        "answer": 1,
+        "explanation": "Query folding umožňuje přeložit část transformačních kroků do dotazu, který provede zdroj. Ne všechny konektory ani kroky ho podporují.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/use-dataflow-gen-2-fabric/3-explore-dataflows-gen-2"
+        }
+      },
+      {
+        "question": "Po úspěšném Dataflow má automaticky pokračovat notebook. Jak propojit tato dvě zpracování?",
+        "choices": [
+          "Data pipeline s aktivitou Dataflow a navazující Notebook activity",
+          "Spoléhat na stejný název datové tabulky v obou položkách",
+          "Přidat notebook jako další sloupec v Power Query"
+        ],
+        "answer": 0,
+        "explanation": "Pipeline je nástroj pro řízení pořadí a závislostí mezi samostatnými položkami. Dataflow provádí transformaci, ale samo automaticky neurčí další krok.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/use-dataflow-gen-2-fabric/4-dataflow-pipeline"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "Dataflow Gen2 – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/use-dataflow-gen-2-fabric/6-knowledge-check"
+      }
     ]
   },
   {
@@ -584,6 +1299,147 @@
         "caption": "Školní příklad běžného Python notebooku bez Sparku. Notebook je prostředí pro kód, Spark je jeden z možných výpočetních nástrojů.",
         "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
       }
+    ],
+    "sections": [
+      {
+        "heading": "K čemu je distribuované zpracování",
+        "paragraphs": [
+          "Při analýze několika stovek jízdenek stačí běžný tabulkový nástroj. Pokud ovšem pracujeme s desítkami milionů pozorování vozidel a potřebujeme je rychle spojit s dalšími velkými tabulkami, může pomoci Spark, který výpočet rozděluje mezi více prostředků. Driver plánuje a koordinuje práci, executors provádějí jednotlivé úlohy.",
+          "Spark pool konfiguruje výpočetní prostředky; environment určuje například runtime a knihovny. Notebook poskytuje rozhraní, ve kterém píšeme a spouštíme kód. Ani jeden z těchto objektů není samotným úložištěm dat. Soubor může stále ležet v OneLake."
+        ],
+        "related": [
+          1,
+          2,
+          12
+        ]
+      },
+      {
+        "heading": "DataFrame: schéma a plán operací",
+        "paragraphs": [
+          "Místo ruční práce s každým řádkem popisujeme transformaci nad DataFrame, tedy tabulkovým zobrazením dat se schématem. U dopravních pozorování zvolíme id linky a číslo udávající zpoždění. Pokud CSV obsahuje zpoždění jako text, je potřeba stanovit typ a ošetřit chybný převod.",
+          "Když zavoláme filter, select nebo groupBy, vytváříme posloupnost transformací. Spark je typicky vyhodnocuje líně. Přínosem je možnost optimalizovat celkový plán, místo aby každou drobnou operaci okamžitě samostatně vykonal."
+        ],
+        "related": [
+          3,
+          7
+        ]
+      },
+      {
+        "heading": "Kdy se výpočet spustí",
+        "paragraphs": [
+          "Představ si sekvenci raw = spark.read.csv(...); clean = raw.filter('route_id IS NOT NULL'); clean.count(). První dva příkazy nastaví načtení a transformaci, count vyžaduje skutečně spočítat výsledek. Podobně show či write vyvolají provedení plánu. Opakované actions mohou způsobit opakovaný výpočet.",
+          "Data jsou rozdělena do partitions. Při některých spojeních a agregacích se musí přesunout mezi výpočetními prostředky (shuffle). Tím vzniká další práce. Proto není správné předpokládat, že největší pool nebo co nejvíce partitions automaticky znamenají nejlevnější řešení."
+        ],
+        "related": [
+          7,
+          12
+        ]
+      },
+      {
+        "heading": "Spark SQL, T-SQL a skutečná školní pravidla",
+        "paragraphs": [
+          "Nad daty můžeme použít Spark SQL, například prostřednictvím spark.sql nebo SQL buňky notebooku, pokud to daný runtime umožňuje. Umí pracovat s views a tabulkami a podporuje jinou sadu operací než read-only SQL analytics endpoint lakehouse. SQL syntax sama neprozrazuje, který engine příkaz vykoná.",
+          "V běžném Fabric může Spark zapisovat Delta tabulky. V našem univerzitním projektu platí zákaz použití Spark včetně PySpark a Spark SQL; zkoušku z teorie proto odděl od implementačního omezení školy. V projektu vybírej pouze schválené nástroje. Přesto stojí za to chápat DataFrame, plán operací a náklady, protože jde o přenositelné principy zpracování dat."
+        ],
+        "related": [
+          2,
+          7,
+          11,
+          12
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Pro interaktivní zkoumání velkého CSV s pomocí PySpark potřebuje inženýr spouštět jednotlivé buňky a vidět jejich výstup. Co použije?",
+        "choices": [
+          "Power BI vizualizaci",
+          "Fabric notebook s Apache Spark session",
+          "SQL analytics endpoint lakehousu pro zapisování PySpark kódu"
+        ],
+        "answer": 1,
+        "explanation": "Notebook je rozhraní pro interaktivní práci a Spark session spouští distribuované výpočty.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/use-apache-spark-work-files-lakehouse/8-knowledge-check"
+        }
+      },
+      {
+        "question": "Data se mají při uložení DataFrame rozdělit do adresářů podle roku. Která běžná metoda writeru tomu odpovídá?",
+        "choices": [
+          "collect",
+          "partitionBy",
+          "show"
+        ],
+        "answer": 1,
+        "explanation": "partitionBy určuje sloupce, podle kterých se data při podporovaném zápisu organizují do oddílů. collect přenáší data k driveru a show jen zobrazuje řádky.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/use-apache-spark-work-files-lakehouse/8-knowledge-check"
+        }
+      },
+      {
+        "question": "DataFrame obsahuje pozice vozidel rozdělené do partitions. Co tím Spark získává?",
+        "choices": [
+          "Možnost zpracovat více částí dat paralelně na dostupných executorech",
+          "Automatické uložení všech dat do sémantického modelu",
+          "Záruku jedinečnosti business klíče"
+        ],
+        "answer": 0,
+        "explanation": "Particionování umožňuje paralelní práci; jedinečnost a jiné podmínky kvality vyžadují zvláštní ověření.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/use-apache-spark-work-files-lakehouse/4-dataframe"
+        }
+      },
+      {
+        "question": "Jaký je typický rozdíl mezi transformací select a akcí count v Spark DataFrame?",
+        "choices": [
+          "Obě jsou příkazy T-SQL endpointu",
+          "select bezprostředně stáhne všechny řádky k driveru, count nic nespouští",
+          "select plánuje operaci, count vyžádá skutečný výpočet výsledku"
+        ],
+        "answer": 2,
+        "explanation": "Spark vyhodnocuje mnohé transformace odloženě; akce, jako count, vyžadují výsledek a spustí provedení plánu.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/use-apache-spark-work-files-lakehouse/4-dataframe"
+        }
+      },
+      {
+        "question": "Proč je při velkém počtu řádků riskantní použít collect bez omezení?",
+        "choices": [
+          "Spark okamžitě zruší všechny partitions",
+          "collect automaticky smaže podkladové soubory",
+          "Výsledek se přenese do paměti driveru a může ji přetížit"
+        ],
+        "answer": 2,
+        "explanation": "Distribuované zpracování může zvládnout velký objem, ale driver má omezenou paměť. Pro náhled je vhodnější omezený výběr.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/use-apache-spark-work-files-lakehouse/4-dataframe"
+        }
+      },
+      {
+        "question": "V běžném produktu Spark notebook umí zapisovat Delta tabulky. Co z toho plyne pro školní projekt s výslovným zákazem Spark?",
+        "choices": [
+          "Obecná schopnost produktu neznamená povolení; je třeba použít povolený Python postup",
+          "Zákaz se nevztahuje na PySpark, protože je to Python",
+          "Spark lze spustit vždy, pokud je notebook v DEV"
+        ],
+        "answer": 0,
+        "explanation": "Spark by v tomto konkrétním prostředí porušil pravidla. Python notebook bez Spark je jiný výpočetní přístup.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/use-apache-spark-work-files-lakehouse/3-spark-code"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "Spark – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/use-apache-spark-work-files-lakehouse/8-knowledge-check"
+      }
     ]
   },
   {
@@ -682,6 +1538,146 @@
       6,
       11,
       12
+    ],
+    "sections": [
+      {
+        "heading": "Proč Parquet soubor sám nestačí",
+        "paragraphs": [
+          "Parquet ukládá data sloupcově, což pomáhá například číst jen route_id a delay_seconds místo všech atributů řádku. Při každodenním přidávání a opravování dopravních pozorování ale potřebujeme také vědět, které soubory právě tvoří tabulku. Co pokud zapisovatel vytvoří nový soubor a během změny druhého selže?",
+          "Delta Lake přidává k Parquet transakční log _delta_log. Zaznamenává změny tak, aby čtenář získal konzistentní snímek. Díky tomu může úložiště podporovat transakční vlastnosti ACID: atomicitu, konzistenci, izolaci a trvanlivost. Delta tabulka tedy není jen složka náhodných Parquet souborů."
+        ],
+        "related": [
+          2,
+          6
+        ]
+      },
+      {
+        "heading": "Tabulka má stav a verzi",
+        "paragraphs": [
+          "V první verzi máme tři pozorování vozidel. Ve druhé verzi přijde oprava jednoho záznamu. Delta umožňuje změnit logický stav tabulky v souladu s transakčními pravidly. Historie změn a time travel mohou umožnit porovnat starší a novější snímek. K tomu jsou ale potřeba nejen informace z logu, nýbrž také původní datové soubory.",
+          "Schema enforcement pomáhá zabránit nečekanému typu nebo sloupci. Případná schema evolution má být řízené rozhodnutí, nikoli způsob, jak bezmyšlenkovitě přijímat každou změnu zdroje. Spravované a externí tabulky se liší způsobem správy fyzických dat."
+        ],
+        "related": [
+          3,
+          10,
+          11
+        ]
+      },
+      {
+        "heading": "Append, overwrite a MERGE",
+        "paragraphs": [
+          "Append přidá další řádky. Pokud stejnou vstupní dávku načteme dvakrát, vzniknou bez další ochrany duplicity. Overwrite nahrazuje vymezený obsah a může zničit očekávanou historii. MERGE porovnává řádky podle zadaného pravidla a umožňuje aktualizovat nebo vložit odpovídající data.",
+          "V našem příkladu musí být známo, zda klíčem je id pozorování nebo kombinace vehicle_id a času. Pokud klíč neodpovídá granularitě, ani správná syntax MERGE nezabrání špatnému výsledku. Delta poskytuje mechanismus zápisu, business pravidlo musíme definovat sami."
+        ],
+        "related": [
+          3,
+          4,
+          8
+        ]
+      },
+      {
+        "heading": "Optimalizace a mazání historie",
+        "paragraphs": [
+          "Velké množství malých souborů může zpomalit čtení. OPTIMIZE je schopen soubory slučovat; strategie rozložení jako V-Order mohou zlepšit některé analytické přístupy za cenu další práce při zápisu. Výchozí chování se mění mezi verzemi Fabric, proto je důležitý princip a ověření aktuálních nastavení.",
+          "VACUUM fyzicky odstraňuje staré neaktivní soubory, a může tím znemožnit historické čtení. Před jeho použitím ověř retenční požadavky; ve školním projektu neprováděj zakázané či nepotřebné mazání. Z historie kódu v Git také nelze automaticky obnovit data, která již v Delta tabulce neexistují."
+        ],
+        "related": [
+          11,
+          12
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Dopravní data jsou uložena do složky s Parquet soubory. Co z nich udělá Delta tabulku?",
+        "choices": [
+          "Přejmenování souborů z .parquet na .csv",
+          "Správa konzistentní tabulky prostřednictvím transakčního logu a Delta protokolu",
+          "Definice jednoho primárního klíče mimo metadata"
+        ],
+        "answer": 1,
+        "explanation": "Delta Lake stojí na Parquet souborech a transakčním logu. Poskytuje historii verzí a podporu ACID operací.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/work-delta-lake-tables-fabric/7-knowledge-check"
+        }
+      },
+      {
+        "question": "Co je třeba ověřit před DROP spravované (managed) Delta tabulky v lakehouse?",
+        "choices": [
+          "Zda je správně pojmenovaná pouze vizualizace v Power BI",
+          "Zda je bezpečné odstranit i data, která tato tabulka spravuje",
+          "Zda má tabulka alespoň jeden index typu B-tree"
+        ],
+        "answer": 1,
+        "explanation": "U managed tabulky může odstranění tabulky znamenat i odstranění spravovaných fyzických dat. U external tabulky se často odstraní pouze registrace, nikoli zdroj dat.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/work-delta-lake-tables-fabric/7-knowledge-check"
+        }
+      },
+      {
+        "question": "Běh skončil těsně před potvrzením transakce Delta. Která vlastnost ACID vysvětluje, proč čtenář nemá vidět napůl potvrzený zápis?",
+        "choices": [
+          "Atomicita",
+          "Komprese",
+          "Particionování"
+        ],
+        "answer": 0,
+        "explanation": "Atomicita znamená, že výsledný stav transakce je potvrzen jako celek, nebo není potvrzen vůbec.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/work-delta-lake-tables-fabric/2-understand-delta-lake"
+        }
+      },
+      {
+        "question": "V nové denní dávce se kromě nových jízd změnily i některé existující záznamy. Která operace může využít klíč k aktualizaci existujících a vložení nových řádků?",
+        "choices": [
+          "SELECT DISTINCT bez dalšího zápisu",
+          "VACUUM",
+          "MERGE"
+        ],
+        "answer": 2,
+        "explanation": "MERGE umí spojit odpovídající řádky podle zvolené podmínky a podmíněně aktualizovat nebo vložit. Správný klíč a jednoznačnost vstupu musí být ověřeny.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/work-delta-lake-tables-fabric/4-work-delta-data"
+        }
+      },
+      {
+        "question": "Historický log existuje, ale část starších Parquet souborů už byla odstraněna. Jaký je důsledek?",
+        "choices": [
+          "Systém obnoví data z názvů souborů",
+          "Každou verzi lze z logu vždy kompletně obnovit",
+          "Některé dřívější verze nemusí být čitelné"
+        ],
+        "answer": 2,
+        "explanation": "Time travel vyžaduje jak metadata historické verze, tak odpovídající datové soubory. VACUUM může dostupnost omezit.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/work-delta-lake-tables-fabric/3b-optimize-delta-tables"
+        }
+      },
+      {
+        "question": "Mnoho drobných Delta souborů zpomaluje čtení. Která operace typicky slučuje menší soubory do větších, aby šlo číst efektivněji?",
+        "choices": [
+          "OPTIMIZE",
+          "TRUNCATE",
+          "UPDATE bez podmínky"
+        ],
+        "answer": 0,
+        "explanation": "OPTIMIZE může zlepšit uspořádání dat a snížit režii malých souborů. I tak je nutné zvážit náklady a pravidla prostředí.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/work-delta-lake-tables-fabric/3b-optimize-delta-tables"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "Delta – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/work-delta-lake-tables-fabric/7-knowledge-check"
+      }
     ]
   },
   {
@@ -773,6 +1769,147 @@
       11,
       12,
       17
+    ],
+    "sections": [
+      {
+        "heading": "Pipeline není nástroj na každou transformaci",
+        "paragraphs": [
+          "Dopravce chce v noci načíst prodeje, vyčistit je a připravit analytický výsledek. Mohl by všechny kroky ručně spouštět, ale co se stane, když některý selže? Data pipeline z Data Factory popisuje tyto kroky a jejich závislosti. Jednotkou práce je activity.",
+          "Copy activity přenáší data. Notebook activity spouští notebook, Dataflow activity může spustit Dataflow Gen2. Pipeline využívá tyto nástroje společně, nemusí sama implementovat každou jejich transformaci."
+        ],
+        "related": [
+          4,
+          5,
+          6
+        ]
+      },
+      {
+        "heading": "Závislosti vyjadřují podmínky úspěchu",
+        "paragraphs": [
+          "Po kopírování potřebujeme spustit kontrolu řádků a následně notebook. Pro běžnou následnou transformaci chceme vazbu Success, tedy předchozí krok se skutečně zdařil. Vazba Completion znamená pouze jeho konec, takže může spustit další krok i po selhání. Failure využijeme například pro zaznamenání chyby.",
+          "Podobně ForEach umožňuje zopakovat aktivity pro seznam souborů či tabulek a If Condition rozhoduje o větvi. Paralelní zpracování je možné u nezávislých vstupů; Silver ale nemůže bezpečně číst tabulku, jejíž načtení se ještě nedokončilo."
+        ],
+        "related": [
+          3,
+          11
+        ]
+      },
+      {
+        "heading": "Parametry, opakování a plán",
+        "paragraphs": [
+          "Stejnou pipeline můžeme použít pro několik dat pomocí parametru snapshot_date nebo názvu entity. Připojení a tajné hodnoty neukládáme jako otevřené textové hodnoty. U Copy activity potřebujeme správný Source, Destination a Mapping. Validate může najít neúplnou konfiguraci, ale nezaručuje funkční připojení ani správný business výsledek.",
+          "Spustit lze ručně, podle plánu nebo prostřednictvím podporované události. Při plánování záleží na časovém pásmu a frekvenci; důležitá je i idempotence. Jestli při selhání automaticky opakujeme běh, zápis musí bezpečně rozpoznat již zpracovanou dávku."
+        ],
+        "related": [
+          7,
+          10,
+          12
+        ]
+      },
+      {
+        "heading": "Jak z výsledku běhu poznat problém",
+        "paragraphs": [
+          "Po spuštění najdeme v Monitor konkrétní run a detail každé activity: stav, časy, vstup, výstup a chybu. Pokud Copy projde a notebook selže, není potřeba znovu bezmyšlenkovitě načítat vše. Nejdříve ověříme, kde vznikla závada a zda je zdrojová dávka úplná.",
+          "I zelený run může načíst nula řádků nebo zdvojit data. Kontroluj počty, čerstvost, typy a klíče. Nezaměňuj data pipeline, která vykonává práci, s deployment pipeline, která přesouvá definice mezi prostředími. V rámci semestrální práce platí povolené frekvence a načítací okna; ruční školní experimenty nemají obcházet kapacitní omezení."
+        ],
+        "related": [
+          11,
+          12,
+          17
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Noční načítání potřebuje pojmenovat cílovou složku podle data konkrétního běhu. Jaký mechanismus pipeline je vhodný?",
+        "choices": [
+          "Přepsat notebook ručně pro každé datum",
+          "Uložit datum do hesla k připojení",
+          "Parametr s dynamickým výrazem pro cílovou cestu"
+        ],
+        "answer": 2,
+        "explanation": "Parametry umožňují předat hodnotu při spuštění, dynamický výraz z ní vytvoří cestu. Tajemství nepatří do běžných parametrů.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/use-data-factory-pipelines-fabric/7-knowledge-check"
+        }
+      },
+      {
+        "question": "Včerejší pipeline obsahovala Copy, Lookup i Notebook. Kde zjistíš, který krok zabral nejvíc času?",
+        "choices": [
+          "Ve schématu výsledné Delta tabulky",
+          "V detailu konkrétního běhu a jeho activities v Monitor hubu",
+          "V historii Git pouze podle počtu commitů"
+        ],
+        "answer": 1,
+        "explanation": "Monitor ukazuje stav, časy a detaily jednotlivých aktivit; Git sleduje změny definic, ne časy zpracování.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/use-data-factory-pipelines-fabric/7-knowledge-check"
+        }
+      },
+      {
+        "question": "Copy activity skončila chybou a notebook nemá zpracovávat nekompletní data. Kterou závislost nastavíš?",
+        "choices": [
+          "On success z Copy do Notebook",
+          "Nezávislé paralelní spuštění obou kroků",
+          "On completion z Copy do Notebook bez další logiky"
+        ],
+        "answer": 0,
+        "explanation": "On success propustí navazující aktivitu pouze po úspěšném předchůdci. On completion nemusí značit úspěch.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/use-data-factory-pipelines-fabric/2-understand-fabric-pipeline"
+        }
+      },
+      {
+        "question": "Máš načíst osm nezávislých zdrojových tabulek stejným postupem, ale s různými jmény. Co usnadní opakování?",
+        "choices": [
+          "ForEach nad seznamem tabulek s parametrizovanou kopií",
+          "Jeden ručně tvrdě zadaný SQL dotaz bez parametrů",
+          "Osm samostatných sémantických modelů"
+        ],
+        "answer": 0,
+        "explanation": "ForEach umožňuje opakovaně použít společnou definici pro jednotlivé položky. Paralelismus se nastavuje s ohledem na zdroje, kapacitu a závislosti.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/use-data-factory-pipelines-fabric/2-understand-fabric-pipeline"
+        }
+      },
+      {
+        "question": "Pipeline skončila Succeeded, ale cílová tabulka je prázdná, i když zdroj měl data. Co je správný postup?",
+        "choices": [
+          "Změnit název pipeline na 'validated'",
+          "Doplnit validaci očekávaného počtu řádků a skutečného výsledku",
+          "Považovat každý Succeeded běh za důkaz správnosti dat"
+        ],
+        "answer": 1,
+        "explanation": "Úspěšný stav běhu potvrzuje dokončení aktivit, nikoli správný obchodní výsledek.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/monitor-fabric-items/3-use-monitor-hub"
+        }
+      },
+      {
+        "question": "Retry automaticky opakuje neúspěšný zápis, který používá append. Jak předejít duplicitám?",
+        "choices": [
+          "Přidat delší název sloupce timestamp",
+          "Povolit co nejvíce retry bez změny logiky",
+          "Použít idempotentní strategii, např. ověřený identifikátor dávky nebo upsert podle klíče"
+        ],
+        "answer": 2,
+        "explanation": "Opakovaný běh musí mít stejný výsledek, jinak může zapisovat identické řádky dvakrát. Retry samo idempotenci nezajistí.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/use-data-factory-pipelines-fabric/2-understand-fabric-pipeline"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "Pipelines – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/use-data-factory-pipelines-fabric/7-knowledge-check"
+      }
     ]
   },
   {
@@ -871,6 +2008,146 @@
       10,
       11,
       17
+    ],
+    "sections": [
+      {
+        "heading": "Jak dostat provozní databázi do analytiky",
+        "paragraphs": [
+          "Provozní databáze Azure SQL dopravce každý den zaznamenává nové prodeje a změny jejich stavů. Analytické dotazy mohou zatěžovat původní transakční systém. Místo ručního kopírování každé změny nabízí Fabric mirroring, pokud je příslušný zdroj podporovaný. Tato funkce udržuje analytickou repliku v OneLake.",
+          "Na začátku potřebuje počáteční snímek, potom přenáší změny. Jde o asynchronní replikaci s určitou prodlevou. Nezaručuje, že čerstvě provedená transakce bude v analytice viditelná ve stejné milisekundě."
+        ],
+        "related": [
+          4,
+          17
+        ]
+      },
+      {
+        "heading": "K čemu replika slouží a k čemu ne",
+        "paragraphs": [
+          "Analytik rozhraním SQL analytics endpoint vybere prodeje z replikovaných tabulek. Pokud vidí zastaralý stav, neznamená to, že původní databáze změnu neuložila. Je nutné rozlišovat provozní zdroj, jeho mirror a případnou další tabulku vytvořenou v Bronze nebo Silver.",
+          "Zero-ETL zde označuje zjednodušení přesunu dat. Není to automatické čištění, odstranění duplicit ani výpočet ukazatelů. Prodeje mohou stále obsahovat různé kódy stavů nebo textové časy. Pokud potřebujeme historii a sjednocený význam, navrhneme další vrstvy."
+        ],
+        "related": [
+          2,
+          3,
+          7
+        ]
+      },
+      {
+        "heading": "Přístup je součástí replikace",
+        "paragraphs": [
+          "Před nastavením mirroringu se ověřuje podpora konkrétního zdroje, síťové připojení a tenant nastavení, identita serveru a oprávnění uživatele či služby. Tyto podmínky nejsou zaměnitelné. Přístup k workspace sám o sobě například nemusí umožnit nastavit identitu externího SQL serveru.",
+          "Původní RLS, sloupcová oprávnění, masking a jiné ochrany nelze považovat za automaticky platné v replice. Pokud původní prodeje smějí číst jen vybrané role, musí odpovídající ochranu zajistit i cílový přístup ve Fabric."
+        ],
+        "related": [
+          10
+        ]
+      },
+      {
+        "heading": "Jak ověřit čerstvost a stav",
+        "paragraphs": [
+          "V Monitor replication sledujeme stav databáze a jednotlivých tabulek. Údaj o počtu replikovaných operací není totéž jako aktuální počet řádků, protože změny mohou zahrnovat opakované aktualizace nebo odstranění. Running ještě nedokazuje, že všechny tabulky splňují požadovanou čerstvost.",
+          "Pokud se včerejší prodej neobjeví v reportu, porovnej nejdřív jeho stav v provozním zdroji, poté repliku, následné transformační vrstvy a refresh sémantického modelu. Najdeš tak místo zpoždění. Pro univerzitní projekt je důležité: existující učitelské zrcadlo se může používat pouze stanoveným způsobem; vlastní mirroring nezakládej v rozporu s omezeními."
+        ],
+        "related": [
+          11,
+          12,
+          14,
+          17
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Jaký problém řeší Mirroring Azure SQL Database ve Fabric?",
+        "choices": [
+          "Umožňuje libovolně měnit provozní tabulky z analytického endpointu",
+          "Vytváří jen odkaz do zdrojové databáze bez replikovaných dat",
+          "Udržuje průběžně aktualizovanou analytickou kopii podporovaných zdrojových dat v OneLake"
+        ],
+        "answer": 2,
+        "explanation": "Mirroring sleduje zdrojové změny a udržuje analytickou repliku. Není záměnou za přímou správu produkční databáze.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/mirroring/azure-sql-database"
+        }
+      },
+      {
+        "question": "Zdrojová databáze upravila cenu vstupenky v 10:00. Co lze garantovat ve vztahu k analytické replice?",
+        "choices": [
+          "Změna se přenese až při ručním importu CSV",
+          "Změna se projeví asynchronně; aktuálnost je třeba ověřit v monitoringu",
+          "Replika bude mít vždy tutéž hodnotu ve stejnou milisekundu"
+        ],
+        "answer": 1,
+        "explanation": "Mirroring typicky nabízí malou latenci, nikoli zaručenou nulovou latenci. Je třeba sledovat stav tabulek a dokončení replikace.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/mirroring/monitor"
+        }
+      },
+      {
+        "question": "Na produkční databázi omezuje RLS uživatele jen na příslušného dopravce. Jak zajistit stejnou ochranu analytické kopie?",
+        "choices": [
+          "Samostatně ověřit a nakonfigurovat přístupová pravidla na straně Fabric",
+          "Udělit všem uživatelům Contributor a použít jen název workspace",
+          "Spolehnout se na automatické převzetí všech původních oprávnění"
+        ],
+        "answer": 0,
+        "explanation": "Oprávnění, RLS či maskování zdroje nemusí automaticky přejít do repliky. Každou cestu k cílovým datům je třeba řídit.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/mirroring/azure-sql-database-how-to-data-security"
+        }
+      },
+      {
+        "question": "Monitor replikace ukazuje 120 000 Rows replicated, ale v analytické tabulce je 90 000 řádků. Proč mohou být obě hodnoty správné?",
+        "choices": [
+          "Řádky po replikaci jsou vždy komprimovány tak, že jejich počet klesne",
+          "Rows replicated je kumulativní počet replikovaných změn, ne nutně počet aktuálních řádků",
+          "SQL analytics endpoint započítává pouze řádky s nulovou hodnotou"
+        ],
+        "answer": 1,
+        "explanation": "INSERT, UPDATE a DELETE mohou přispívat ke kumulativnímu čítači operací. Aktuální počet řádků zjišťujeme zvlášť.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/mirroring/monitor"
+        }
+      },
+      {
+        "question": "Vyučující poskytli hotovou sdílenou mirrored database a stanovili omezený počet školních načtení. Jak ji tým použije?",
+        "choices": [
+          "Vyjme data pomocí nepřetržitého pollingu",
+          "Každý tým vytvoří vlastní synchronizaci původní databáze bez ohledu na pravidla",
+          "Čte učiteli poskytnutý zdroj ve schválených oknech, vlastní mirroring nezakládá"
+        ],
+        "answer": 2,
+        "explanation": "Obecné možnosti produktu neznamenají povolení vytvářet vlastní mirror. Projekt má stanovená pravidla a kapacitní omezení.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/mirroring/azure-sql-database"
+        }
+      },
+      {
+        "question": "Proč Mirroring nenahrazuje Bronze–Silver transformaci?",
+        "choices": [
+          "Replika zajišťuje přesun změn; sjednocení typů, kontrakty a kvalita jsou samostatná práce",
+          "Replika automaticky tvoří normalizovaný model každé domény",
+          "Mirroring funguje jen pro již vyčištěná data v Gold"
+        ],
+        "answer": 0,
+        "explanation": "Získání analyticky použitelné kopie je jiný problém než ověření datové kvality a obchodního významu.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/mirroring/azure-sql-database"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "Související: SQL Database – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/get-started-sql-database-microsoft-fabric/7-knowledge-check"
+      }
     ]
   },
   {
@@ -975,6 +2252,151 @@
       11,
       14,
       16
+    ],
+    "sections": [
+      {
+        "heading": "Jak oprávnění souvisejí s daty",
+        "paragraphs": [
+          "Dopravce chce zaměstnancům ukázat počty prodaných jízdenek podle linek, ale ne osobní údaje cestujících. Nestačí upravit report tak, aby určitý sloupec nezobrazoval. Pokud zaměstnanec může otevřít zdrojovou tabulku jiným rozhraním, může být údaj stále dostupný. Bezpečnost musí odpovídat skutečnému způsobu přístupu.",
+          "Ve Fabric tenant settings určují dostupnost funkcí a organizační pravidla, workspace role umožňují práci s objekty a item permissions omezují přístup ke konkrétní položce. Další pravidla mohou omezovat skutečná data nebo operace. Capacity admin spravuje prostředky; neodvozujeme z toho automaticky právo číst všechna business data."
+        ],
+        "related": [
+          1,
+          2,
+          9
+        ]
+      },
+      {
+        "heading": "Role a princip nejmenších oprávnění",
+        "paragraphs": [
+          "Admin spravuje pracovní prostor a přístup, Member má širší možnosti spolupráce, Contributor vytváří a mění obsah, Viewer jej prohlíží v rozsahu oprávnění. Přesná matice závisí na požadované akci. Když někdo potřebuje pouze číst jednu připravenou tabulku, širší role workspace může být zbytečná.",
+          "V SQL lze použít GRANT, REVOKE a DENY pro podporovaná oprávnění. Odebrání jediného GRANT nemusí stačit, pokud přístup přichází z jiné role nebo skupiny. Ověřujeme tedy efektivní přístup testovací identity místo pouhého seznamu změn."
+        ],
+        "related": [
+          11
+        ]
+      },
+      {
+        "heading": "Řádky, sloupce a různé přístupové cesty",
+        "paragraphs": [
+          "Row-Level Security (RLS) omezuje řádky, například na konkrétní region. Column-Level Security (CLS) omezuje přístup ke sloupcům. Dynamic data masking mění viditelnou podobu hodnot pro příslušného uživatele, nejde o obecné šifrování. U sémantické vrstvy lze omezit i přístup k objektům (OLS).",
+          "Oprávnění na SQL endpointu samo o sobě nemusí platit při přímém OneLake čtení nebo Spark. Proto kontrolujeme všechny povolené cesty. Vyřazení nepotřebných osobních údajů z připraveného datasetu může omezit riziko, ale i ostatní cesty potřebují správná oprávnění."
+        ],
+        "related": [
+          2,
+          14,
+          16
+        ]
+      },
+      {
+        "heading": "Governance vysvětluje, čemu lze důvěřovat",
+        "paragraphs": [
+          "Lineage ukazuje, které zdroje, tabulky a reporty spolu souvisejí. Když se změní způsob výpočtu ceny, pomůže odhalit navazující objekty. Popisy a katalog říkají, co znamená sloupec, kde vznikl a kdo jej spravuje. Sensitivity label například Confidential vyjadřuje citlivost, ne logické pravidlo filtrování řádků.",
+          "Endorsement (Promoted, Certified nebo Master data v příslušném prostředí) vyjadřuje důvěru či roli zdroje. Certified neznamená veřejně dostupné. Microsoft Purview a katalog OneLake pomáhají s klasifikací, správou a dohledem, pokud jsou správně nakonfigurovány. U našeho dopravce potřebujeme nejen chránit cestující, ale také prokázat, že agregovaný ukazatel skutečně vychází z odpovídajících transakcí."
+        ],
+        "related": [
+          3,
+          11,
+          14,
+          16
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Uživatel se může prokázat identitou Microsoft Entra ID. Co je ještě potřeba před čtením citlivého lakehouse?",
+        "choices": [
+          "Ověřit přístup k položce a odpovídající datová oprávnění",
+          "Stačí přejmenovat tabulku na public_sales",
+          "Identita automaticky uděluje čtení všech workspace organizace"
+        ],
+        "answer": 0,
+        "explanation": "Autentizace potvrzuje identitu, následně se vyhodnotí přístup k Fabric položce a zabezpečení konkrétních dat.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/secure-data-access-in-fabric/6-knowledge-check"
+        }
+      },
+      {
+        "question": "Která běžná role workspace je vhodná, když inženýr potřebuje vytvářet položky a upravovat obsah, ale nemá spravovat členy?",
+        "choices": [
+          "Výhradně Admin",
+          "Contributor",
+          "Viewer"
+        ],
+        "answer": 1,
+        "explanation": "Contributor umožňuje vytvářet a upravovat položky, Viewer nemá běžná editační oprávnění. Admin je pro tento požadavek zpravidla zbytečně široký.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/secure-data-access-in-fabric/6-knowledge-check"
+        }
+      },
+      {
+        "question": "Analytik má vidět jen záznamy svého regionu ve stejném sémantickém modelu. Co je princip vhodné ochrany?",
+        "choices": [
+          "Změna jména workspace",
+          "Column-Level Security pouze skrytím názvu jednoho sloupce",
+          "Row-Level Security (RLS)"
+        ],
+        "answer": 2,
+        "explanation": "RLS filtruje řádky podle identity nebo jiné politiky. CLS omezuje sloupce, nikoli regionální výběr řádků.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/secure-data-access-in-fabric/4-apply-granular-permissions"
+        }
+      },
+      {
+        "question": "Je správné předpokládat, že omezení čtení sloupců v SQL endpointu automaticky chrání také alternativní cestu přes OneLake nebo Spark?",
+        "choices": [
+          "Ano; SQL oprávnění automaticky řídí všechny ostatní enginy",
+          "Ano, pokud má každý stejný report",
+          "Ne; zabezpečení je třeba ověřit pro každou povolenou cestu"
+        ],
+        "answer": 2,
+        "explanation": "Oprávnění se mohou lišit mezi vrstvami a způsoby přístupu. U citlivých dat je nutno zkontrolovat všechny cesty.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/secure-data-access-in-fabric/4-apply-granular-permissions"
+        }
+      },
+      {
+        "question": "Který údaj nejlépe pomůže najít zdroj chybného KPI a zjistit, jakými transformacemi prošlo?",
+        "choices": [
+          "Lineage datových položek",
+          "Samotný sensitivity label",
+          "Pouze barva karty v reportu"
+        ],
+        "answer": 0,
+        "explanation": "Lineage popisuje závislosti a původ dat. Sensitivity label označuje citlivost, ale neříká, odkud hodnota pochází.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/fabric-govern-analytics-data/3-endorse-document"
+        }
+      },
+      {
+        "question": "Datový tým má testovací sémantický model a druhý schválený jako důvěryhodný pro reporting. Co může formálně signalizovat status Certified?",
+        "choices": [
+          "Že je obsah modelu automaticky veřejný",
+          "Že ověřený model prošel procesem schválení organizace",
+          "Že oprávnění k osobním údajům byla automaticky odebrána všem uživatelům"
+        ],
+        "answer": 1,
+        "explanation": "Endorsement pomáhá rozlišit důvěryhodnost; neslouží jako náhrada zabezpečení nebo záruka bezchybnosti.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/fabric-govern-analytics-data/3-endorse-document"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "Bezpečnost – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/secure-data-access-in-fabric/6-knowledge-check"
+      },
+      {
+        "label": "Governance – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/fabric-govern-analytics-data/6-knowledge-check"
+      }
     ]
   },
   {
@@ -1083,6 +2505,151 @@
         "caption": "Verzovaný soubor contract.json: zdrojové a cílové sloupce, pravidla a klíče, nikoli samotná data lakehousu.",
         "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
       }
+    ],
+    "sections": [
+      {
+        "heading": "Proč oddělovat vývoj od provozu",
+        "paragraphs": [
+          "Inženýr dopravce upraví notebook, který převádí časy prodejů. Chybná verze může posunout všechny záznamy o hodinu a report zobrazí nesprávné dny. Chceme proto ověřit změnu v bezpečném prostředí, než se dostane k uživatelům. CI/CD označuje soubor postupů kontinuální integrace a dodávání změn.",
+          "Git uchovává verze podporovaných definic a kódu. Branch odděluje linii práce, commit zaznamenává změnu a pull request umožňuje review. Ve Fabric Git integration propojuje konkrétní workspace s větví. Samostatná větev sama o sobě neizoluje data a běžící objekty, pokud vývojáři stále mění stejný živý workspace."
+        ],
+        "related": [
+          1,
+          7,
+          10
+        ]
+      },
+      {
+        "heading": "Verze kódu není verze dat",
+        "paragraphs": [
+          "Představ si, že změna notebooku se zapsala do Gitu, ale jeho spuštění následně přepsalo tabulku. Vrácení commitu obnoví předchozí definici notebooku. Nevrátí automaticky fyzické soubory OneLake ani stav Delta tabulky. Historii dat řeší odlišné mechanismy a retenční pravidla.",
+          "Při změnách proto myslíme na možnost opakovaného zpracování z Bronze, testovací data, zálohování podle pravidel a jasnou strategii zápisu. V Gitu nejsou syrová či zpracovaná data a tajné hodnoty jen proto, že jsou objekty Fabric propojené s repozitářem."
+        ],
+        "related": [
+          3,
+          7
+        ]
+      },
+      {
+        "heading": "Deployment pipeline mezi prostředími",
+        "paragraphs": [
+          "Po review a testech můžeme přesunout podporované objekty z DEV do TEST a nakonec do PROD. K tomu slouží deployment pipeline; její stages reprezentují jednotlivá prostředí. Pro každou fázi je nutné ověřit připojení, parametry, data a přístup. Deployment není automatické kopírování všech dat ani jejich tajných připojovacích hodnot.",
+          "Data pipeline je naproti tomu posloupnost konkrétních výpočtů a načítání. Podporované kroky CI/CD lze automatizovat přes Fabric REST API, ale není to podmínkou pochopení každého nasazení."
+        ],
+        "related": [
+          8,
+          10,
+          14
+        ]
+      },
+      {
+        "heading": "Monitoring má několik různých odpovědí",
+        "paragraphs": [
+          "V Monitor hub dohledáme run, který selhal, čas začátku a konce, název objektu, detaily aktivit a chybu. Pokud notebook běží příliš dlouho, podíváme se také, jaké operace provádí. Capacity Metrics ukazuje spotřebu prostředků, nikoli význam chyby v business datech.",
+          "Zelený běh ani úspěšný deployment nezaručuje správný výnos. Potřebujeme nezávislé kontroly úplnosti, typu, klíčů, časů a očekávaných hodnot. Activator může reagovat na podporovanou událost či podmínku, ale sám nerozhodne, zda je definice prodeje správná. Ve školním projektu se při nasazování držíme pravidel Git guildy, schválených větví a kapacitních omezení."
+        ],
+        "related": [
+          8,
+          12,
+          15
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Co typicky patří do Git při verzování řešení Fabric?",
+        "choices": [
+          "Podporované definice notebooků, pipelines a dalších položek, dokumentace a kód",
+          "Všechny surové řádky a soubory lakehouse automaticky",
+          "Přístupová hesla a soukromé klíče jako prostý text"
+        ],
+        "answer": 0,
+        "explanation": "Git sleduje definice a kód. Velká data a tajemství nepatří do běžné verze repozitáře.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/implement-cicd-in-fabric/7-knowledge-check"
+        }
+      },
+      {
+        "question": "Jaký je rozdíl mezi integrací workspace s Git a deployment pipeline?",
+        "choices": [
+          "Git kopíruje obchodní data a deployment pipeline počítá všechny KPI",
+          "Obě jsou nástroje pro ruční SQL dotazy nad lakehouse",
+          "Git synchronizuje podporované definice s větví; deployment pipeline propaguje podporované položky mezi prostředími"
+        ],
+        "answer": 2,
+        "explanation": "Verzování a nasazování jsou různé části CI/CD. Datovou aktualizaci pak řeší běhy zpracování.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/implement-cicd-in-fabric/7-knowledge-check"
+        }
+      },
+      {
+        "question": "Po opravě transformačního notebooku se dva členové týmu nemohou shodnout na verzi. Co pomáhá nezničit práci druhého?",
+        "choices": [
+          "Samostatná větev, kontrola diffu a review před sloučením",
+          "Vynucený přepis main bez kontroly obsahu",
+          "Přidat soubor s aktuálním heslem do Git pro jednodušší přístup"
+        ],
+        "answer": 0,
+        "explanation": "Branching umožňuje izolované změny; review a diff dávají šanci najít konflikty, chyby i úniky tajemství.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/implement-cicd-in-fabric/3-implement-version-control-and-git-integration"
+        }
+      },
+      {
+        "question": "Běh notebooku v DEV byl úspěšný. Před nasazením do TEST co dalšího ověřit?",
+        "choices": [
+          "Nic; status DEV automaticky ověřuje veškeré nastavení TEST",
+          "Pouze zda se název notebooku shoduje v obou prostředích",
+          "Zda jsou připojení, parametry a práva správné pro TEST a výsledná data odpovídají očekávání"
+        ],
+        "answer": 2,
+        "explanation": "Prostředí se mohou lišit v konfiguraci a datech. Je nutné otestovat cílový kontext, ne slepě přenést DEV předpoklady.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/implement-cicd-in-fabric/4-implement-deployment-pipelines"
+        }
+      },
+      {
+        "question": "Dataflow běžně trvala pět minut, dnes uspěla až po 30 minutách. Co udělat?",
+        "choices": [
+          "Závadu ignorovat, protože každý úspěšný běh je stejně efektivní",
+          "Prohlédnout historii běhů, dobu aktivit a objemy či chyby a zjistit příčinu změny",
+          "Okamžitě smazat dataflow a vytvořit vše znovu"
+        ],
+        "answer": 1,
+        "explanation": "Úspěšný výsledek nevylučuje anomálii v době nebo spotřebě. Monitoruje se trend, výkon a konkrétní detaily.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/monitor-fabric-items/6-knowledge-check"
+        }
+      },
+      {
+        "question": "Překontroloval jsi Git diff a vidíš tajný token mezi změnami, zatím není commitnutý. Co udělat?",
+        "choices": [
+          "Přejmenovat proměnnou na secret a commitnout stejnou hodnotu",
+          "Vyloučit tajemství ze změn a použít vhodnou konfiguraci či správu secretů",
+          "Commitnout ho, protože soukromé repo je úplná bezpečnostní záruka"
+        ],
+        "answer": 1,
+        "explanation": "Název proměnné a soukromá viditelnost nejsou náhradou bezpečné správy. Token nesmí do verzované historie ani do logů.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/implement-cicd-in-fabric/3-implement-version-control-and-git-integration"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "CI/CD – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/implement-cicd-in-fabric/7-knowledge-check"
+      },
+      {
+        "label": "Monitor – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/monitor-fabric-items/6-knowledge-check"
+      }
     ]
   },
   {
@@ -1184,6 +2751,147 @@
       8,
       11,
       15
+    ],
+    "sections": [
+      {
+        "heading": "Cena není totéž co hodnota",
+        "paragraphs": [
+          "Představ si, že dopravce může obnovovat report prodejů jednou za minutu, nebo jednou denně. Výpočet každou minutu spotřebovává prostředky i tehdy, když nikdo rychlejší aktualizaci nepotřebuje. Pokud ale sledujeme reálnou dopravní situaci, denní data jsou naopak příliš zastaralá. FinOps hledá vhodnou rovnováhu mezi cenou, výkonem a business hodnotou.",
+          "Cloud často přesouvá výdaje od vlastního hardware (CapEx) k provozním výdajům (OpEx). Na výsledku se podílí engineering, finance, product, procurement i vedení. Centrální FinOps tým může připravit pravidla a přehledy, ale odpovědnost za použití prostředků mají také ti, kteří práci navrhují a spouštějí."
+        ],
+        "related": [
+          1,
+          8,
+          15
+        ]
+      },
+      {
+        "heading": "Nejdřív změř, potom optimalizuj",
+        "paragraphs": [
+          "FinOps cyklus Inform → Optimize → Operate začíná sběrem dat o spotřebě, rozdělením nákladů a vyhodnocením odchylek. Optimize hledá přiměřenější prostředky, architekturu či obchodní podmínky. Operate opatření zavádí do každodenní práce. Po změně se cyklus opakuje, protože objemy a požadavky se mění.",
+          "Crawl, Walk a Run označují úrovně zralosti procesu. Investice do automatizace má hodnotu jen tehdy, pokud její přínos ospravedlní další složitost. Pro malý tým může být jednoduchá pravidelná kontrola lepší než drahá vlastní platforma."
+        ],
+        "related": [
+          11
+        ]
+      },
+      {
+        "heading": "Co znamenají Capacity Units",
+        "paragraphs": [
+          "Fabric capacity má určitý fond výpočetních prostředků vyjádřených pomocí Capacity Units. Spotřeba CU(s) souvisí s výpočetní prací v čase; neudává počet řádků ani přímo cenu v korunách. Capacity Metrics proto umožňuje porovnat spotřebu operací, ale finanční dopad závisí i na účtování a sdílení dané kapacity.",
+          "Pokud milion řádků zpracujeme za 4 000 CU(s) a další den dva miliony za 6 000 CU(s), celková práce narostla, ale spotřeba na milion se snížila na 3 000 CU(s). Unit economics porovnává náklady či prostředky na jednotku užitečného výsledku, nikoli jen celkový účet."
+        ],
+        "related": [
+          6,
+          7,
+          11
+        ]
+      },
+      {
+        "heading": "Příčina spotřeby a konkrétní opatření",
+        "paragraphs": [
+          "V Capacity Metrics si pro příslušné období vyfiltrujeme workspace, podíváme se na operace a v Monitor porovnáme časy odpovídajících běhů. Chybějící údaje za dnešek mohou znamenat zpoždění reportu, nikoli nulovou spotřebu. Nezaměňuj CU(s) s procenty kapacity bez správného časového období a jednotek.",
+          "Optimalizaci začneme u zbytečných opakování, úplných načtení bez důvodu, velkých shuffle, malé užitné hodnoty častého refresh nebo trvale běžících streaming session. Po změně ověříme čerstvost a kvalitu. Ve škole navíc dodržujeme přidělený kapacitní limit a povolené frekvence; k procvičování nepoužívej školní kapacitu mimo pravidla."
+        ],
+        "related": [
+          4,
+          6,
+          8,
+          15
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "FinOps má pomoci týmu spravovat cloudové náklady. Který přístup odpovídá jeho smyslu?",
+        "choices": [
+          "Minimalizovat cenu bez ohledu na použitelnost řešení",
+          "Společně vyhodnocovat náklady, využití a obchodní hodnotu a podle toho rozhodovat",
+          "Ponechat všechna rozhodnutí pouze účetnímu oddělení"
+        ],
+        "answer": 1,
+        "explanation": "FinOps propojuje techniku, finance a obchod; cílem je hodnota a odpovědnost, ne pouze nejnižší možná cena.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-finops/8-knowledge-check"
+        }
+      },
+      {
+        "question": "K čemu slouží FinOps model vyspělosti, často popisovaný Crawl–Walk–Run?",
+        "choices": [
+          "K výpočtu přesného počtu executors pro každou úlohu",
+          "K určení současného stavu a vhodných kroků ke zlepšení s ohledem na hodnotu",
+          "K označování citlivosti jednotlivých sloupců"
+        ],
+        "answer": 1,
+        "explanation": "Model vyspělosti je rámec postupného rozvoje praxe, ne výpočetní konfigurace ani klasifikace dat.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-finops/8-knowledge-check"
+        }
+      },
+      {
+        "question": "Kapacita F8 je sdílená. Co bys sledoval, abys zjistil, které procesy přispívají k vysokému využití?",
+        "choices": [
+          "Historii spotřeby kapacity podle položek a času, spolu s konkrétními běhy",
+          "Pouze počet členů workspace",
+          "Pouze počet tabulek v Lakehouse"
+        ],
+        "answer": 0,
+        "explanation": "Capacity metrics ukazují spotřebu CU a související operace. Počet tabulek či lidí bez kontextu nevysvětluje využití.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/enterprise/metrics-app"
+        }
+      },
+      {
+        "question": "Limit týmu je 35 000 CU·s za den. Dnes spotřeboval 12 000 a 9 000 CU·s. Kolik přibližně zbývá?",
+        "choices": [
+          "14 000 CU·s",
+          "21 000 CU·s",
+          "26 000 CU·s"
+        ],
+        "answer": 0,
+        "explanation": "Celková spotřeba je 21 000 CU·s. Z limitu 35 000 zbývá 14 000 CU·s. Počítáme s uvedenými aktivitami a zanedbáváme další provoz.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/enterprise/metrics-app"
+        }
+      },
+      {
+        "question": "Když zpracování úspěšně dokončilo práci, proč je dobré ukončit nepotřebnou notebook session?",
+        "choices": [
+          "Aby se přepnul SQL endpoint do zapisovacího režimu",
+          "Aby se automaticky odstranily všechny výstupní tabulky",
+          "Aby se zbytečně nevyužívaly další výpočetní zdroje"
+        ],
+        "answer": 2,
+        "explanation": "Nepotřebný výpočetní běh může vytvářet režii a spotřebu kapacity; ukončení session je rozumný provozní postup.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/use-apache-spark-work-files-lakehouse/2-spark"
+        }
+      },
+      {
+        "question": "Má smysl opakovaně stahovat celý neměnný zdroj jen proto, aby se dalo vyčistit několik sloupců?",
+        "choices": [
+          "Ne, protože data ve OneLake už nelze znovu zpracovat",
+          "Ano; plný import je vždy levnější než práce s uloženými daty",
+          "Ne; pokud pravidla a čerstvost dovolují, využij existující ověřený vstup a zpracuj jen nutné změny"
+        ],
+        "answer": 2,
+        "explanation": "Rozhodnutí je o potřebné čerstvosti, správnosti a nákladech. Opakování plné dávky bez důvodu obvykle zbytečně zatěžuje zdroj i kapacitu.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-finops/2-what-is-finops"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "FinOps – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-finops/8-knowledge-check"
+      }
     ]
   },
   {
@@ -1284,6 +2992,152 @@
       11,
       14,
       16
+    ],
+    "sections": [
+      {
+        "heading": "Pomocník umí jen to, co dostatečně popíšeme",
+        "paragraphs": [
+          "Dopravní analýza má sloupec delay_seconds, ale některé jeho hodnoty jsou textové. Mohli bychom požádat Copilot o vyčištění dat. Bez dalšího kontextu ovšem neví, zda je prázdná hodnota neznámé zpoždění, chyba nebo záznam s významem nula. Neví také, zda má data rovnou přepsat.",
+          "Copilot pomáhá s přirozeným jazykem a tvorbou kódu v různých částech Fabric: M v Dataflow, SQL nebo notebook kód, návrh pipeline či KQL. Kvalitní prompt vymezí zdroj, konkrétní sloupce, očekávaný výsledek, pravidla chyb a to, zda je dovoleno zapisovat."
+        ],
+        "related": [
+          5,
+          6,
+          8
+        ]
+      },
+      {
+        "heading": "Od prvního návrhu ke kontrolovatelnému řešení",
+        "paragraphs": [
+          "Lepší zadání zní: načti ukázkový soubor observations.csv, převeď delay_seconds na celočíselný typ, nepřevoditelné řádky zobraz odděleně a nic zatím nezapisuj. Tím si ponecháváme kontrolu nad tím, jak naložit s problematickými záznamy. V prostředí Power Query prohlížíme Applied steps a M; v notebooku konkrétní buňky kódu.",
+          "Některá rozhraní nabízejí pomoc s vysvětlením, opravou nebo optimalizací kódu. Dostupnost se může lišit podle workloadu a verze. Neomlouvá nás to z toho, že musíme rozumět, co generovaný kód dělá."
+        ],
+        "related": [
+          3,
+          5,
+          11
+        ]
+      },
+      {
+        "heading": "Jak ověřit výsledek",
+        "paragraphs": [
+          "Před spuštěním prověříme, ke kterým datům se kód připojuje, zda používá správný klíč a zda neobsahuje nechtěný overwrite nebo další přenos dat. Potom nad malým testovacím datasetem spočítáme očekávaný výsledek ručně. Pokud notebook vyřadí všechna zpoždění s chybějící hodnotou, může změnit průměr sledovaných vozidel.",
+          "I správný SQL dotaz může zdvojit prodeje při joinu s neunikátním číselníkem. Správný business výsledek tedy závisí na granularitě, filtrech, časech, klíčích a pravidlech stejně, ať kód napíšeme sami nebo s pomocí Copilot. Undo definice notebooku typicky nevrátí již vykonanou změnu dat."
+        ],
+        "related": [
+          7,
+          10,
+          14
+        ]
+      },
+      {
+        "heading": "Vývojový pomocník a datový agent nejsou stejné",
+        "paragraphs": [
+          "Copilot pomáhá vývojáři nebo analytikovi provádět určité úkoly. Data agent má především odpovídat na otázky nad vybranými připravenými zdroji. Čím lepší metadata, popisy a definice, tím menší prostor pro nesprávnou interpretaci výsledku.",
+          "Přístup k Fabric neznamená automaticky dostupnost Copilot. Podmínky jsou spojeny s tenantem, vhodnou kapacitou, regionem a konkrétní funkcí; ověření poskytuje aktuální dokumentace Microsoftu. Ve školním semestrálním projektu se držíme konkrétního zákazu Copilot ve Fabric a studujeme zde pouze jeho princip a souvislosti."
+        ],
+        "related": [
+          10,
+          12,
+          16
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Inženýr zatím nezná přesnou syntaxi Power Query. Jak mu Copilot může pomoci?",
+        "choices": [
+          "Převezme odpovědnost za správnost plateb a automaticky garantuje výsledek",
+          "Udělí uživateli chybějící přístup ke všem zdrojům",
+          "Navrhne transformační kroky na základě přirozeného jazyka, které inženýr zkontroluje"
+        ],
+        "answer": 2,
+        "explanation": "Copilot podporuje tvorbu transformací a kódu. Výsledky ovšem musí být zkontrolovány a přístup závisí na nastavených oprávněních.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/introduction-to-copilot-fabric/knowledge-check"
+        }
+      },
+      {
+        "question": "V notebooku je třeba pochopit neznámou chybu. Co lze očekávat od podporovaného Copilotu?",
+        "choices": [
+          "Návrh vysvětlení či změny kódu, který je potřeba prověřit",
+          "Vždy přesné určení příčiny bez znalosti kontextu",
+          "Automatické vykonání všech oprav v produkčním prostředí bez schválení"
+        ],
+        "answer": 0,
+        "explanation": "AI může pomoct porozumět kódu a vytvořit návrhy. Diagnostiku ověřujeme podle skutečných logů, kódu a dat.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-copilot-fabric-data-engineering/knowledge-check"
+        }
+      },
+      {
+        "question": "Copilot navrhl spojit platby a klienty podle jména, avšak existuje několik stejných jmen. Jak návrh posoudit?",
+        "choices": [
+          "Použít první nalezené jméno, protože AI zná správnou osobu",
+          "Ověřit obchodní klíče a změnit spojení na legitimní, jednoznačnou vazbu",
+          "Smazat všechny stejně pojmenované klienty ze zdroje"
+        ],
+        "answer": 1,
+        "explanation": "AI návrh nemusí respektovat kardinalitu ani podmínky soukromí. Správnou vazbu musí podložit kontrakt a zdrojové údaje.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/copilot-fabric-overview"
+        }
+      },
+      {
+        "question": "Copilot není dostupný na školní kapacitě. Který závěr je správný?",
+        "choices": [
+          "Notebook je nutně rozbitý a musí být smazán",
+          "Může chybět nastavení, způsobilá kapacita či oprávnění; navíc je nutné respektovat omezení výuky",
+          "Všechny Fabric služby jsou nefunkční, dokud není Copilot zapnutý"
+        ],
+        "answer": 1,
+        "explanation": "Dostupnost AI funkcí závisí na způsobilosti a konfiguraci. Platformu lze používat i bez Copilotu.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/copilot-fabric-overview"
+        }
+      },
+      {
+        "question": "Jaké informace je rozumné vložit do promptu pro návrh transformace, pokud zdroj obsahuje osobní údaje?",
+        "choices": [
+          "Celý export osobních údajů jen proto, aby byl prompt přesný",
+          "Skutečné identifikátory a tajné přihlašovací údaje ke zdroji",
+          "Obchodní pravidla, neosobní schéma a bezpečné syntetické příklady"
+        ],
+        "answer": 2,
+        "explanation": "Přesné zadání lze vytvořit s údaji o strukturovaném procesu, nikoli se zbytečnými citlivými hodnotami nebo tajemstvím.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/copilot-fabric-overview"
+        }
+      },
+      {
+        "question": "Je správné přejít z návrhu generovaného kódu přímo k běhu v produkci?",
+        "choices": [
+          "Ne; zkontroluj logiku, omezení, přístup, testovací data a skutečný výsledek",
+          "Ano, pokud AI použila správný název lakehouse",
+          "Ano, jestliže generovaný kód obsahuje komentáře"
+        ],
+        "answer": 0,
+        "explanation": "Kód může vypadat přesvědčivě a přesto porušovat standard či business logiku. Testování a review zůstávají nezbytné.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/fundamentals/copilot-fabric-overview"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "Copilot – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/introduction-to-copilot-fabric/knowledge-check"
+      },
+      {
+        "label": "Copilot v Data Engineering – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/get-started-copilot-fabric-data-engineering/knowledge-check"
+      }
     ]
   },
   {
@@ -1362,6 +3216,146 @@
       11,
       12,
       16
+    ],
+    "sections": [
+      {
+        "heading": "Datový model potřebuje business význam",
+        "paragraphs": [
+          "V Silver máme tabulku jednotlivých prodejů a popisy linek, typů jízdenek a kalendář. Uživatel reportu chce měnit filtr linky, období a typu jízdenky a stále dostávat správný výnos. Kdyby každý vizuál pracoval s vlastní sadou spojení a vlastním výpočtem, ukazatele by se snadno rozcházely.",
+          "Sémantický model v Power BI definuje vztahy a míry, které analytika opakovaně využívá. Nejde pouze o kopii tabulek ani o náhradu Silver. Připravené tabulky potřebují mít jasnou granularitu a význam, aby se dal model bezpečně vytvořit."
+        ],
+        "related": [
+          2,
+          3
+        ]
+      },
+      {
+        "heading": "Fakt, dimenze a správná cesta filtru",
+        "paragraphs": [
+          "Sales obsahuje například jeden řádek na prodej s Amount, DateId a LineId. Date a Line jsou dimenze s jedinečnými klíči; představují popisné vlastnosti pro filtrování. Ve hvězdicovém schématu vede typicky vztah 1:N z dimenze k faktu. Když vybereme linku 22, filtr dimenze omezí odpovídající prodeje.",
+          "Pokud dimenze obsahuje více řádků pro stejný klíč, špatně určíme vztah. Pokud bez důvodu zapneme obousměrné filtrování, může vzniknout více cest mezi tabulkami. Nejdříve se vždy ptejme, co reprezentuje jeden řádek a který směr filtrování analytika potřebuje."
+        ],
+        "related": [
+          3,
+          7,
+          10
+        ]
+      },
+      {
+        "heading": "DAX reaguje na kontext",
+        "paragraphs": [
+          "Míra Revenue = SUM(Sales[Amount]) sčítá prodeje v aktuálním kontextu filtru. Stejná míra tedy při volbě linky 22 vrací její výnos a při volbě celého měsíce výnos za celý měsíc. Vypočítaný sloupec naopak vyjadřuje hodnotu jednotlivého řádku; není automatickou náhradou míry.",
+          "CALCULATE umí měnit filter context. Když chceme podíl zvolené linky na celku, můžeme použít výnos ve filtru linky a vydělit jej výnosem po odstranění pouze tohoto filtru. Ostatní filtry, například datum, musíme zachovat podle definice ukazatele."
+        ],
+        "related": [
+          13,
+          16
+        ]
+      },
+      {
+        "heading": "Způsob přístupu a oprávnění",
+        "paragraphs": [
+          "Import načítá data do modelu a vyžaduje jejich aktualizaci. DirectQuery se při dotazech obrací na zdroj. Direct Lake využívá podporované OneLake tabulky bez běžné kopie Import. Výběr závisí na čerstvosti, rychlosti, vlastnostech dat a spotřebě prostředků.",
+          "Když report reaguje pomalu, nejprve najdeme náročný vizuál například v Performance Analyzer, potom kontrolujeme vztahy, DAX a využité sloupce. RLS a OLS chrání řádky a objekty modelu; skrytí sloupce nechrání data. Vedle kvality výpočtu tedy testujeme i oprávnění. Ve školní práci používáme sémantické modely jen v rozsahu stanoveném zadáním; zde se učíme obecný princip."
+        ],
+        "related": [
+          10,
+          11,
+          12
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Tabulka fact_sales obsahuje řádky pro prodeje; dim_date a dim_ticket_type obsahují popisné atributy. Jaký model to připomíná?",
+        "choices": [
+          "Sklad souborů bez vztahů náhodně seskupených podle data",
+          "Hvězdicové schéma se společnou faktovou tabulkou a dimenzemi",
+          "Transakční databázi, v níž musí všechny tabulky obsahovat stejná pole"
+        ],
+        "answer": 1,
+        "explanation": "V hvězdicovém schématu mají fakta měřitelný výskyt a dimenze poskytují kontext pro filtrování a seskupování.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema"
+        }
+      },
+      {
+        "question": "Model má desítky základních measures a ke každé se vyžaduje MTD, QTD i YTD. Čím lze omezit vytváření mnoha podobných samostatných measures?",
+        "choices": [
+          "Přejmenováním každé původní measure na tři názvy",
+          "Zkopírováním zdrojové faktové tabulky pro každý měsíc",
+          "Calculation groups, pokud jsou pro daný model vhodné"
+        ],
+        "answer": 2,
+        "explanation": "Calculation groups mohou opakovaně použít výpočtovou logiku, například časovou inteligenci, nad skupinou measures.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/design-semantic-models-scale/7-knowledge-check"
+        }
+      },
+      {
+        "question": "Tabulka s platbami obsahuje payment_amount. Chceme celkovou částku reagující na filtry roku a dopravce. Co je obvykle vhodné?",
+        "choices": [
+          "Measure SUM, která se vyhodnotí ve filter context",
+          "Vypočítaný sloupec, který v každém řádku obsahuje celkový roční součet",
+          "Samostatná kopie tabulky pro každý report"
+        ],
+        "answer": 0,
+        "explanation": "DAX measure se dynamicky vyhodnocuje ve filtračním kontextu. Vypočítaný sloupec má trvalou hodnotu na řádku a jiný účel.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-measures"
+        }
+      },
+      {
+        "question": "Jaká je typická kardinalita vztahu mezi dimenzí typů jízdenek s unikátním ID a faktovou tabulkou prodejů?",
+        "choices": [
+          "N:N, všechna ID dimenze se musejí libovolně opakovat",
+          "1:1, jeden typ smí existovat pouze v jedné prodejní transakci",
+          "1:N, jedna hodnota typu může mít mnoho prodejů"
+        ],
+        "answer": 2,
+        "explanation": "Unikátní klíč dimenze je na straně 1, faktová tabulka může obsahovat mnoho odpovídajících řádků.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema"
+        }
+      },
+      {
+        "question": "Který režim sémantického modelu běžně udržuje vlastní načtenou kopii dat uvnitř modelu?",
+        "choices": [
+          "DirectQuery",
+          "Import",
+          "Direct Lake"
+        ],
+        "answer": 1,
+        "explanation": "Import ukládá načtená data do modelu, DirectQuery dotazuje zdroj a Direct Lake využívá podporované tabulky OneLake bez běžného plného importu.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/design-semantic-models-scale/"
+        }
+      },
+      {
+        "question": "Dvojité spojení plateb a vratek způsobilo násobení částek v reportu. Který postup je nejvhodnější?",
+        "choices": [
+          "Ověřit granularitu a kardinality, případně agregovat obě faktové sady samostatně podle společného klíče",
+          "Převést všechny hodnoty payment_amount na text",
+          "Zapnout obousměrné filtrování každého vztahu bez zkoumání"
+        ],
+        "answer": 0,
+        "explanation": "Pokud jedna kontrola má více plateb i více vratek, přímé spojení může vytvořit kartézský efekt. Nejdřív se vyjasní granularita a význam měr.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "Sémantické modely – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/design-semantic-models-scale/7-knowledge-check"
+      }
     ]
   },
   {
@@ -1444,6 +3438,151 @@
       12,
       14,
       16
+    ],
+    "sections": [
+      {
+        "heading": "Od denního snímku k událostem v reálném čase",
+        "paragraphs": [
+          "Pro výnos z prodejů za minulý měsíc může postačit denní dávka. Dispečer ale potřebuje vědět, zda se právě teď zpožďují autobusy. Neustále zasílané zprávy mají jiný charakter než soubor za minulý den. Fabric Real-Time Intelligence nabízí prostředí pro příjem, ukládání, dotazování a reakci na události.",
+          "Eventstream přijímá události, dokáže je přesměrovat a podporované transformace aplikovat ještě při průchodu. Jeho cílem může být například Eventhouse, který obsahuje KQL databáze. Rozlišujeme tedy přenos zprávy a místo, kde budeme budoucí dotazy skutečně vykonávat."
+        ],
+        "related": [
+          4,
+          8,
+          9
+        ]
+      },
+      {
+        "heading": "Co reprezentuje jedna událost",
+        "paragraphs": [
+          "Vozidlo odešle timestamp, vehicle_id, route_id a delay_seconds. Za patnáct minut může totéž vozidlo odeslat desítky pozorování. Průměr z každého pozorování nemusí být průměr po jednotlivých autobusech. Podobně počet zpráv není počet spojů. Stejně jako u tabulkové analytiky určujeme granularitu před výpočtem.",
+          "Eventhouse je vhodný pro práci s příchozími událostmi a časovými daty. KQL umožňuje sestavit dotaz ve formě navazujících tabulkových operátorů, ve kterých každý krok předává výsledek dalšímu pomocí znaku |."
+        ],
+        "related": [
+          3,
+          14
+        ]
+      },
+      {
+        "heading": "KQL: sestav dotaz krok po kroku",
+        "paragraphs": [
+          "Dotaz VehicleEvents | where EventTime >= ago(15m) | summarize AvgDelaySec = avg(DelaySec), N=count() by RouteId omezuje data na posledních patnáct minut, seskupuje je po linkách a vypočte průměr i počet pozorování. Můžeme navázat top 5 by AvgDelaySec desc, pokud chceme pět linek s nejvyšším průměrem.",
+          "Operátor project vybírá sloupce, bin(EventTime, 5m) tvoří pětiminutové intervaly. Uložená funkce pomáhá opakovaně využívat definici dotazu. Materialized view může uchovávat předpočítanou agregaci. Není to totéž co běžná funkce a její údržba má také náklady."
+        ],
+        "related": [
+          6,
+          12,
+          16
+        ]
+      },
+      {
+        "heading": "Dashboard informuje, Activator reaguje",
+        "paragraphs": [
+          "Real-Time Dashboard zobrazí výsledky dotazů, například vývoj zpoždění linek. Activator sleduje podmínku a může iniciovat podporované akce. Můžeme uvažovat o události vozidla, objektu označeném vehicle_id, vlastnosti zpoždění a pravidle pro překročení hranice. Zobrazení grafu samo o sobě žádnou zprávu neodešle.",
+          "Pokud potřebujeme pouze denní report, nemusíme udržovat běžící stream. Výběr RTI má být odůvodněn požadovanou latencí a hodnotou. V naší školní práci jsou RTI, trvalé streaming procesy či častý polling omezené pravidly vyučujících; proto tyto mechanismy zde studujeme na oficiálních příkladech, nikoli vlastním nepovoleným provozem."
+        ],
+        "related": [
+          11,
+          12,
+          14
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "GPS zařízení zasílají události a tým chce už při příchodu vybrat potřebná pole a poslat je do vhodného cíle. Která položka je vhodná?",
+        "choices": [
+          "Deployment pipeline",
+          "Dataflow Gen2 jednou týdně",
+          "Eventstream"
+        ],
+        "answer": 2,
+        "explanation": "Eventstream zajišťuje streaming ingest, transformaci a směrování událostí.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-kusto-fabric/6-knowledge-check"
+        }
+      },
+      {
+        "question": "V KQL chceš z telemetrie ponechat pouze VehicleId, Timestamp a Delay. Jaká operace je přímo určená výběru sloupců?",
+        "choices": [
+          "summarize",
+          "project",
+          "where"
+        ],
+        "answer": 1,
+        "explanation": "project vybírá či vytváří sloupce výstupu. where filtruje řádky a summarize vytváří agregace.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/query-data-kql-database-microsoft-fabric/6-knowledge-check"
+        }
+      },
+      {
+        "question": "Která KQL logika spočítá počet událostí v každé pětiminutové skupině?",
+        "choices": [
+          "summarize count() by bin(Timestamp, 5m)",
+          "project Timestamp",
+          "where Timestamp != datetime(null)"
+        ],
+        "answer": 0,
+        "explanation": "summarize agreguje výsledky, bin člení čas do intervalů. Výsledek poskytne počty za jednotlivá období.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/query-data-kql-database-microsoft-fabric/"
+        }
+      },
+      {
+        "question": "Proč může být Eventhouse vhodný pro časté dotazy nad časově označenou telemetrií?",
+        "choices": [
+          "Je určený pro analytiku datových událostí a zahrnuje KQL databáze; dotazy lze optimalizovat pro tento typ dat",
+          "Zajišťuje úpravy původních řádků v každém OLTP zdroji",
+          "Je to pouze rozhraní pro vytváření Git commitů"
+        ],
+        "answer": 0,
+        "explanation": "Eventhouse představuje analytické úložiště pro události a časová data. Nejde o univerzální administrační nástroj provozních databází.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/modules/query-data-kql-database-microsoft-fabric/"
+        }
+      },
+      {
+        "question": "Při překročení hranice zpoždění má systém automaticky upozornit dispečera. Jaký typ funkce to pokrývá?",
+        "choices": [
+          "Pouhé zobrazení statického historického reportu",
+          "Uložení nové verze kódu do Git",
+          "Activator s nakonfigurovaným pravidlem a akcí"
+        ],
+        "answer": 2,
+        "explanation": "Activator může sledovat podmínky nad vhodnými daty a spouštět nakonfigurovanou akci. Dashboard zajišťuje vizualizaci, nikoli sám o sobě automatické upozornění.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/paths/explore-real-time-analytics-microsoft-fabric/"
+        }
+      },
+      {
+        "question": "Co je potřeba vědět, pokud chceš porovnávat několik streamů událostí podle času?",
+        "choices": [
+          "Všude používat datum spuštění notebooku jako jediný čas",
+          "Rozlišovat čas skutečné události a čas příjmu a řešit pozdě doručené události",
+          "Vždy odmazat timestamp ze zprávy, protože Eventhouse jej dopočítá"
+        ],
+        "answer": 1,
+        "explanation": "Proud může obsahovat zpožděné a přeházené události. Správný časový význam je základ spolehlivého zpracování.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/cs-cz/training/paths/explore-real-time-analytics-microsoft-fabric/"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "Real-Time Intelligence – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/get-started-kusto-fabric/6-knowledge-check"
+      },
+      {
+        "label": "KQL – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/query-data-kql-database-microsoft-fabric/6-knowledge-check"
+      }
     ]
   },
   {
@@ -1524,6 +3663,147 @@
       14,
       15,
       17
+    ],
+    "sections": [
+      {
+        "heading": "Od reportu k otázce v přirozeném jazyce",
+        "paragraphs": [
+          "Vedoucí dopravce se chce zeptat: Kolik platících cestujících využilo včera linku 22? Nemusí znát SQL nebo DAX. Fabric data agent umožňuje položit otázku v přirozeném jazyce a pro podporovaný připojený zdroj vytvořit odpovídající dotaz. Výsledek se může opírat o SQL, DAX či KQL podle zdroje.",
+          "Tato funkce ale neřeší rozdíl mezi počtem prodejů, cestujících a jízd. Pokud máme pouze prodejní záznamy bez ověřeného spojení na osoby, nemůžeme automaticky tvrdit počet unikátních cestujících. Data agent nezíská neexistující vazbu tím, že otázku lépe formulujeme."
+        ],
+        "related": [
+          10,
+          13,
+          14
+        ]
+      },
+      {
+        "heading": "Dobrý agent vychází z kvalitního zdroje",
+        "paragraphs": [
+          "Nejprve vybereme potřebný lakehouse, warehouse, sémantický model nebo KQL zdroj, pokud jej konkrétní prostředí podporuje. Nemusíme připojovat všechny tabulky. Jasně vymezíme, co je například dokončený prodej, zda cena zahrnuje slevy a v jaké časové zóně určujeme den.",
+          "Srozumitelná metadata, popisy a příklady dotazů pomohou agentovi vyhledat odpovídající pole a interpretovat business termíny. Dobře navržený Silver a sémantický model poskytují konzistentní strukturu, na které se agent může opřít."
+        ],
+        "related": [
+          3,
+          14,
+          15
+        ]
+      },
+      {
+        "heading": "Testování správnosti odpovědi",
+        "paragraphs": [
+          "Položíme otázku se známou odpovědí, například celkový počet dokončených prodejů podle typu. Porovnáme nejen číslo, ale také vytvořený dotaz, použitý filtr období a význam stavů. Pokud si agent splete dokončenou platbu s neúspěšným pokusem, potřebujeme opravit definici, vymezení dostupného zdroje či instrukci.",
+          "Zkoušení dalších promptů bez ověření nezaručí zlepšení. Testujeme také případy neúplných dat: agent by neměl bez podkladů tvrdit, že dopravní zpoždění způsobilo změnu prodeje. Souvislost ještě nedokazuje příčinu."
+        ],
+        "related": [
+          11,
+          13,
+          14
+        ]
+      },
+      {
+        "heading": "Publikace a ochrana informací",
+        "paragraphs": [
+          "Data agent je určen pro dotazování, nikoli úpravu provozních transakcí. Přístup k agentovi a oprávnění k podkladovým datům jsou odlišná. Proto vedle funkčního testu ověříme, jak se chová pro uživatele s omezenými oprávněními. Ani existence agenta nesmí sloužit k obcházení pravidel zdroje.",
+          "Publikovaný agent může usnadnit používání analytických dat a v podporovaném prostředí jej lze dále integrovat. Není ale náhradou za sémantickou definici ukazatelů, přístupová práva a kontroly kvality. Ve školní práci agent nevytvářej nad projektem bez povolení; cílem této lekce je porozumět jeho principu."
+        ],
+        "related": [
+          10,
+          17
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Vedoucí potřebuje běžným jazykem zjišťovat počty kontrol z ověřeného modelu. Co může Fabric data agent nabídnout?",
+        "choices": [
+          "Přímou náhradu všech datových transformací a modelů",
+          "Konverzační rozhraní nad nakonfigurovanými a povolenými organizačními daty",
+          "Automatický volný přístup k libovolné databázi na internetu"
+        ],
+        "answer": 1,
+        "explanation": "Data agent zprostředkovává otázky nad vybranými podporovanými zdroji, jejichž kvalita a přístup zůstávají důležité.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/implement-fabric-data-agents/knowledge-check"
+        }
+      },
+      {
+        "question": "Tým přidal příklad otázky 'Kolik bylo kontrol minulý měsíc?' a očekávaný výpočet. Proč je to užitečné?",
+        "choices": [
+          "Zakáže agentovi odpovědět na jakoukoli otázku s jinou formulací",
+          "Zpřístupní agentovi všechny ostatní workspace bez změny jeho práv",
+          "Pomůže agentovi vyložit obchodní termín a vytvořit přesnější dotaz"
+        ],
+        "answer": 2,
+        "explanation": "Příklady dotazů poskytují vodítko k významu a očekávanému tvaru výsledku. Nejsou zárukou správnosti ani rozšířením oprávnění.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/implement-fabric-data-agents/knowledge-check"
+        }
+      },
+      {
+        "question": "Agent odpověděl na otázku o celoživotní recidivě, ale model má metriku definovanou pro 12 měsíců. Co je rozumná náprava?",
+        "choices": [
+          "Nahlásit agentovi pouze, že odpověď je špatná, bez definice",
+          "Smazat všechny případy starší jednoho roku",
+          "Upravit popis pojmu, instrukce a příklady, ověřit vygenerovaný dotaz a výsledek"
+        ],
+        "answer": 2,
+        "explanation": "Agent potřebuje jednoznačný obchodní kontext a dostupné důvěryhodné zdroje; příklady a testování pomohou zamezit chybnému významu.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/implement-fabric-data-agents/"
+        }
+      },
+      {
+        "question": "Jaký vztah má oprávnění k datovému agentovi vůči přístupu ke zdrojům?",
+        "choices": [
+          "Každý agent poskytuje administrátorský přístup ke všemu, co vidí autor",
+          "Nelze předpokládat, že povolení k agentovi automaticky obejde zabezpečení zdrojových dat",
+          "Agent nepotřebuje žádné ověření, protože odpovídá jen textem"
+        ],
+        "answer": 1,
+        "explanation": "Je nutné ověřit model přístupu konkrétní integrace a zdroje. Samotné sdílení agenta neznamená neomezené přidělení všech dat.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/implement-fabric-data-agents/"
+        }
+      },
+      {
+        "question": "Agent používá neověřenou experimentální tabulku i důvěryhodný sémantický model. Co může pomoci zpřesnit jeho odpovědi?",
+        "choices": [
+          "Zvolit relevantní ověřený zdroj, upravit popis a testovat odpovědi proti referenčním výsledkům",
+          "Rozšířit počet zdrojů o všechny dostupné tabulky bez popisu",
+          "Požadovat od uživatelů pouze otázky bez časových údajů"
+        ],
+        "answer": 0,
+        "explanation": "Dostupnost více dat automaticky neznamená lepší výsledek. Kvalitní model, omezení rozsahu a testy zvyšují spolehlivost.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/implement-fabric-data-agents/"
+        }
+      },
+      {
+        "question": "Co data agent nenahrazuje při tvorbě analytického řešení?",
+        "choices": [
+          "Kontrolu klíčů, kvality a obchodního významu připravených dat",
+          "Formulaci odpovědi pro uživatele",
+          "Možnost klást otázky přirozeným jazykem"
+        ],
+        "answer": 0,
+        "explanation": "Agent může zpřístupnit výsledky pohodlněji, ale správný stav tabulek a definic musí zajistit datový model a proces zpracování.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/implement-fabric-data-agents/"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "Data agents – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/implement-fabric-data-agents/knowledge-check"
+      }
     ]
   },
   {
@@ -1604,6 +3884,151 @@
       10,
       14,
       16
+    ],
+    "sections": [
+      {
+        "heading": "Provozní databáze versus analytické čtení",
+        "paragraphs": [
+          "Když cestující koupí jízdenku, aplikace musí vytvořit transakci, aktualizovat stav objednávky a potvrdit správný výsledek. SQL Database in Fabric poskytuje relační provozní databázi, tedy OLTP (Online Transaction Processing). Je navržena pro transakce spíše než vytváření souhrnů přes roky prodejních záznamů.",
+          "Analytický dotaz na roční výnos patří do analytického prostředí (OLAP). Fabric SQL Database nabízí analytickou repliku v OneLake a SQL analytics endpoint. Provozní a analytické připojení mají odlišné účely. I pokud se v uživatelském rozhraní přepínají v jednom editoru, nejsou zaměnitelné."
+        ],
+        "related": [
+          2,
+          9,
+          14
+        ]
+      },
+      {
+        "heading": "Dvě připojení, různé důsledky",
+        "paragraphs": [
+          "K zápisu objednávky se aplikace připojí k provozní SQL Database přes podporované zapisovatelné rozhraní. Analytik používá endpoint, který zpřístupňuje analytickou repliku pro čtení. Replika může mít krátké zpoždění, takže právě vytvořená objednávka ještě nemusí být dostupná v analytice.",
+          "Pokud se záznam nezobrazí v reportu, nejdřív ověř samotnou transakci, poté synchronizaci a další vrstvy. Nezapisuj chybějící záznam přímo do analytického endpointu. Nezaměňuj také Fabric SQL Database s mirroringem již existující externí Azure SQL databáze, který jsme probírali zvlášť."
+        ],
+        "related": [
+          2,
+          9,
+          11
+        ]
+      },
+      {
+        "heading": "GraphQL jako aplikační rozhraní",
+        "paragraphs": [
+          "Klient aplikace může potřebovat jen identifikátor a stav objednávky. GraphQL API umožňuje popsat schema typů a jejich polí a klient si vybere konkrétní data pomocí query. Například { orders { id status } } vyjadřuje požadovaný tvar odpovědi. GraphQL není další datové úložiště, ale vrstva rozhraní vůči podporovanému zdroji.",
+          "Mutation umožňuje změny pouze v případě, že zdroj, schema a konfigurace API tuto operaci podporují a uživatel má příslušná oprávnění. Jestli je zdrojem read-only analytický endpoint, použití GraphQL samo nezpůsobí, že na něj lze zapisovat. Oprávnění a pravidla dat jsou stále rozhodující."
+        ],
+        "related": [
+          10,
+          16
+        ]
+      },
+      {
+        "heading": "Kdy má smysl pipeline",
+        "paragraphs": [
+          "Uživatelský nákup nemá čekat na denní pipeline. Pipeline může samostatně koordinovat načtení prodejů, kontrolu počtu řádků, transformaci Silver a případně aktualizaci analytiky. Je to orchestrace datových aktivit, nikoli API obsluhující transakci zákazníka.",
+          "Zvolíme tedy provozní SQL Database pro vytvoření a změnu objednávky, GraphQL pro poskytování vybraných dat klientu a analytické rozhraní či pipeline pro následné zpracování. Na reálných datech nezkoušíme příkladové mutace ani nové databáze bez schválení. Ve školní semestrální práci nemusí být všechny tyto technologie součástí povoleného rozsahu; zde jde o studijní kontext."
+        ],
+        "related": [
+          4,
+          8,
+          14
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Aplikace pokladny potřebuje transakčně vytvořit nový prodej a potvrdit jej. Kam patří tento zápis v architektuře s Fabric SQL Database?",
+        "choices": [
+          "Do SQL analytics endpointu lakehouse",
+          "Do provozní SQL Database přes podporované transakční rozhraní",
+          "Pouze do Power BI measure"
+        ],
+        "answer": 1,
+        "explanation": "Provozní SQL Database podporuje transakční zápis. Analytický endpoint nad OneLake slouží pro analytické čtení.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/paths/implement-operational-databases-in-microsoft-fabric/"
+        }
+      },
+      {
+        "question": "Aplikace má přes GraphQL získat jen číslo jízdenky a cenu z dobře definovaného typu. Co je typická výhoda GraphQL?",
+        "choices": [
+          "Klient musí stáhnout všechny sloupce každé tabulky",
+          "Klient specifikuje požadovaná pole v dotazu",
+          "GraphQL automaticky ruší oprávnění zdroje"
+        ],
+        "answer": 1,
+        "explanation": "GraphQL umožňuje popsat požadovaný tvar odpovědi. Přístupová pravidla a vlastnosti zdrojových dat stále platí.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/paths/implement-operational-databases-in-microsoft-fabric/"
+        }
+      },
+      {
+        "question": "Aplikace volá GraphQL mutation proti zdroji, jehož SQL analytics endpoint je jen pro čtení. Lze tak obejít omezení zápisu?",
+        "choices": [
+          "Ano, pokud se název mutation shoduje s názvem tabulky",
+          "Ano, pokud používá HTTP POST",
+          "Ne, mutation vyžaduje zapisovatelný podporovaný zdroj a odpovídající oprávnění"
+        ],
+        "answer": 2,
+        "explanation": "GraphQL je rozhraní k podkladovému zdroji. Nezmění read-only cestu na podporovaný zápis pouhou volbou HTTP metody.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-graphql-microsoft-fabric/"
+        }
+      },
+      {
+        "question": "Krátce po operativním INSERT není nový prodej vidět v analytickém reportu nad OneLake. Kterou možnost je třeba nejdřív zkoumat?",
+        "choices": [
+          "Že musí být provedeno VACUUM, aby se řádek objevil",
+          "Že GraphQL automaticky vymaže všechny nově vložené řádky",
+          "Latenci replikace a to, zda byl INSERT ve zdroji úspěšně potvrzen"
+        ],
+        "answer": 2,
+        "explanation": "Operativní stav a jeho analytická kopie se mohou chvíli lišit. Zkontroluj zdrojovou transakci i čerstvost analytického přístupu.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/fabric/database/sql/mirroring-overview"
+        }
+      },
+      {
+        "question": "Jaký je rozdíl mezi GraphQL query a mutation z hlediska běžného významu těchto operací?",
+        "choices": [
+          "Query žádá data; mutation žádá změnu stavu, pokud ji schéma a zdroj podporují",
+          "Query vždy maže řádky; mutation je určena výhradně k logování",
+          "Obě jsou vždy pouze názvy stejných SELECT příkazů"
+        ],
+        "answer": 0,
+        "explanation": "GraphQL operace mají různý význam. Mutation nepřepisuje omezení konkrétního backendu ani požadovaná oprávnění.",
+        "source": {
+          "label": "Přepracované procvičení podle veřejné kontroly Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-graphql-microsoft-fabric/6-knowledge-check"
+        }
+      },
+      {
+        "question": "Datový inženýr chce zpracovat časově náročné historické dávky pro analytiku mimo OLTP provoz. Jaký návrh oddělí oba účely?",
+        "choices": [
+          "OLTP databáze pro provozní operace, analytická kopie či cílový lakehouse pro přípravu analýz",
+          "Každý analytický GROUP BY spustit přímo v kritické transakci pokladny",
+          "Provozní databázi nahradit pouhým SQL analytics endpointem"
+        ],
+        "answer": 0,
+        "explanation": "Oddělení provozní a analytické vrstvy může chránit latenci transakcí a umožnit přizpůsobené analytické zpracování.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/paths/implement-operational-databases-in-microsoft-fabric/"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "SQL Database – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/get-started-sql-database-microsoft-fabric/7-knowledge-check"
+      },
+      {
+        "label": "GraphQL – ověření znalostí",
+        "url": "https://learn.microsoft.com/en-us/training/modules/get-started-with-graphql-microsoft-fabric/6-knowledge-check"
+      }
     ]
   },
   {
@@ -1725,6 +4150,160 @@
         "url": "payment-relations.jpg",
         "caption": "Krok 4: ověřte vazby a správnou agregaci podle obchodního případu.",
         "source": "Výřez z vlastního školního projektu (prosinec 2026); historická ukázka, nikoli ověření aktuálního stavu."
+      }
+    ],
+    "sections": [
+      {
+        "heading": "Začni otázkou, ne technologiemi",
+        "paragraphs": [
+          "Závěrečný úkol zní: Kolik úspěšně prodaných jízdenek bylo včera podle linek a jak se liší situace od údajů o zpoždění? Než začneme kreslit architekturu, upřesníme, co znamená dokončený prodej, který čas počítáme do včerejška a zda lze konkrétní prodej oprávněně spojit s linkou. Pozorování zpoždění určitě nejsou totéž jako jednotlivé jízdy.",
+          "Teprve potom vybíráme zdroj. Prodeje vznikají v provozní databázi, pozorování přicházejí z API či jiného toku a referenční tabulky linek mohou být v souborech. Potřebná čerstvost, objem a oprávnění rozhodují o způsobu načtení."
+        ],
+        "related": [
+          1,
+          4,
+          9,
+          15,
+          17
+        ]
+      },
+      {
+        "heading": "Navrhni reprodukovatelnou cestu dat",
+        "paragraphs": [
+          "Při dávkovém přístupu uložíme původní data do Bronze společně s informací o zdroji a dávce. Silver převede časy a typy, deduplikuje podle potvrzených klíčů a spojí pouze ověřené vazby. U neznámého kódu stanovíme pravidlo, místo abychom vymysleli nový vztah. Chybějící spojení může znamenat, že otázku nelze zodpovědět v očekávané podrobnosti.",
+          "Připravené tabulky uchováváme ve vhodném formátu a zápis navrhneme tak, aby se při opakovaném běhu nezdvojily. Business definice určí, zda prodej počítáme podle okamžiku prodeje, platby nebo jiné události. Totéž platí pro časovou zónu. Nezískáme správný včerejšek pouze filtrem na textové datum."
+        ],
+        "related": [
+          2,
+          3,
+          7
+        ]
+      },
+      {
+        "heading": "Výsledek a provoz mají rozdílné kontroly",
+        "paragraphs": [
+          "Pro analytiku vytvoříme konzistentní míru a potřebné vztahy. Aby spojení podle linky nezpůsobilo nežádoucí násobení řádků, ověříme jedinečnost číselníku a granularitu faktů. Výsledek testujeme malým ručně vypočítaným příkladem a oprávnění testovací identitou. Pokud je počet prodejů dvojnásobný, hledáme chybu spojení, duplikaci dávky nebo změnu definice.",
+          "Pipeline řídí jednotlivé kroky, Git uchovává definice a deployment může přesunout ověřený kód mezi prostředími. Monitor sleduje běhy, Capacity Metrics spotřebu. Výpočetní efektivitu měříme vzhledem k objemu a požadované čerstvosti, nikoli jen počtu uspokojených položek v monitoringu."
+        ],
+        "related": [
+          8,
+          10,
+          11,
+          12,
+          14
+        ]
+      },
+      {
+        "heading": "Vyber jen potřebné rozšíření",
+        "paragraphs": [
+          "Pokud dispečer potřebuje během dne živá zpoždění, lze třeba navrhnout samostatnou RTI větev. Pokud vedení chce klást natural language otázky, může nad ověřenými business definicemi pomoci data agent. Každé rozšíření musí mít důvod a nesmí oslabit správnost nebo ochranu dat. Obecné možnosti Fabric neznamenají, že jsou povolené v konkrétním semestrálním projektu.",
+          "Při závěrečném procvičení si zkus nahlas obhájit volbu každého objektu: proč právě tento způsob načtení, odkud čteme, kam zapisujeme, jak ověříme význam řádku a jak prokážeme správnou odpověď. Pokud neumíš odpovědět, v mapě se vrať k příslušné lekci. Cílem je souvislé pochopení, nikoli použití co nejvíce funkcí."
+        ],
+        "related": [
+          13,
+          15,
+          16
+        ]
+      }
+    ],
+    "quizzes": [
+      {
+        "question": "Dorazil nový JSON z dopravy, některý čas má neplatný formát. Jaký postup zachová auditovatelný tok?",
+        "choices": [
+          "Původní JSON uložit do Bronze, v Silver hodnotu validovat a podle pravidla zaznamenat chybu či karanténu",
+          "Přepsat všechny časy v originálu na čas spuštění a soubor smazat",
+          "Načíst do Gold bez kontroly a upravit až vizuál reportu"
+        ],
+        "answer": 0,
+        "explanation": "Zachování vstupu umožňuje pozdější přezkoumání a opakování. Silver řeší typy, časová pravidla a kvalitu.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/paths/implement-lakehouse-microsoft-fabric/"
+        }
+      },
+      {
+        "question": "Každá kontrola může mít tři platby a dvě vratky. Přímé JOIN obou tabulek jen podle ID kontroly je použit k výpočtu sumy. Jaké je riziko?",
+        "choices": [
+          "SQL vždy automaticky deduplikuje částky na základě jména sloupce",
+          "Vznikne šest kombinací, a pokud se sumuje po spojení, částky mohou být násobeny",
+          "Každá kontrola bude mít přesně jedinou výslednou platbu"
+        ],
+        "answer": 1,
+        "explanation": "Pokud se spojí dvě nezávislé 1:N vazby, mezi potomky vznikne násobení. Agreguj zvlášť po kontrolách a až pak spoj výsledky.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/paths/implement-lakehouse-microsoft-fabric/"
+        }
+      },
+      {
+        "question": "Do jednoho společného lakehousu mají přístup inženýři, analytik má vidět jen připravené tabulky bez osobních údajů. Jak to zajistit?",
+        "choices": [
+          "Oddělit a omezit cesty přístupu k surovým datům, poskytnout nejmenší nutná práva k Silver a ověřit je",
+          "Ukryt v Exploreru složku Bronze bez změny oprávnění",
+          "Udělit analytikovi Admin a požádat ho, aby se do Bronze nepodíval"
+        ],
+        "answer": 0,
+        "explanation": "Bezpečnost musí být realizována skutečnými právy a vhodným zpracováním citlivých údajů. Název nebo skrytí složky nestačí.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/paths/implement-lakehouse-microsoft-fabric/"
+        }
+      },
+      {
+        "question": "Opakování stejné úspěšné dávky po chybě monitoringu vytvořilo dvojnásobný počet transakcí. Čím problému předejít?",
+        "choices": [
+          "Přejmenováním pipeline na 'single run'",
+          "Zvýšením počtu povolených opakování na neomezeně",
+          "Idempotentním zápisem a kontrolou již zpracované dávky či stabilních klíčů"
+        ],
+        "answer": 2,
+        "explanation": "Opakovaný běh nemá měnit konečný výsledek. Strategie musí být deterministická a doložená kontrolou skutečných dat.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/paths/implement-lakehouse-microsoft-fabric/"
+        }
+      },
+      {
+        "question": "Před nasazením bylo ověřeno 10 000 vstupních řádků. 50 je v karanténě a 20 je odstraněných jako přesné duplicity. Pokud se kategorie nepřekrývají, kolik platných řádků očekáváš?",
+        "choices": [
+          "9 950",
+          "9 930",
+          "10 070"
+        ],
+        "answer": 1,
+        "explanation": "Deduplikace i karanténa snižují počet výstupů: 10 000 − 50 − 20 = 9 930. Kontrolní součet vyžaduje, aby se kategorie nepřekrývaly.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/paths/implement-lakehouse-microsoft-fabric/"
+        }
+      },
+      {
+        "question": "Který postup nejlépe dokládá, že je celá dávka připravena pro konzumenty?",
+        "choices": [
+          "Vytvořit sémantický model bez ověření zdrojových vazeb",
+          "Ukázat pouze úspěšný stav notebooku a nic více",
+          "Zkontrolovat úplnost vstupu, pravidla kvality, klíče, výstupní počty, verzi a skutečná oprávnění; až pak poskytovat data"
+        ],
+        "answer": 2,
+        "explanation": "Důvěryhodnost zahrnuje datový kontrakt, správná čísla, lineage a bezpečnost. Úspěšná orchestrace je nutná, ale sama nedostačující.",
+        "source": {
+          "label": "Autorská procvičovací otázka podle výkladu Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/training/paths/implement-lakehouse-microsoft-fabric/"
+        }
+      }
+    ],
+    "officialChecks": [
+      {
+        "label": "Lakehouse – opakování",
+        "url": "https://learn.microsoft.com/en-us/training/modules/get-started-lakehouses/6-knowledge-check"
+      },
+      {
+        "label": "Pipelines – opakování",
+        "url": "https://learn.microsoft.com/en-us/training/modules/use-data-factory-pipelines-fabric/7-knowledge-check"
+      },
+      {
+        "label": "Bezpečnost – opakování",
+        "url": "https://learn.microsoft.com/en-us/training/modules/secure-data-access-in-fabric/6-knowledge-check"
       }
     ]
   }

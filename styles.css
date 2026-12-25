@@ -184,3 +184,48 @@ h1 em{font-weight:normal;color:#e4c98e}
   .map-header p{font-size:14px}
 }
 @media(max-width:660px){.reader .study-button{font-size:12px}.star-node .node-text{font-size:9px}}
+/* V2: klidný typografický výklad a opakovatelný test */
+.lesson-jump{display:flex;flex-wrap:wrap;gap:5px 12px;border-top:1px solid #c8d0bf;border-bottom:1px solid #c8d0bf;padding:10px 0;margin:20px 0 28px}
+.lesson-jump button{font:12px var(--mono);color:#345c50;padding:5px 1px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#9bb19c}
+.lesson-jump button:hover{color:#152f27;text-decoration-color:#345c50}
+.lesson-section{margin:0 0 27px;padding-bottom:22px;border-bottom:1px solid #ced5c5;scroll-margin-top:12px}
+.subsection-heading{display:flex;align-items:baseline;gap:11px;margin:0 0 12px}
+.subsection-number{font:11px var(--mono);color:#778e7e;flex-shrink:0;letter-spacing:.03em}
+.subsection-heading h4{font:24px/1.2 var(--serif);font-weight:400;letter-spacing:-.025em;margin:0;color:#253f34}
+.lesson-paragraph{font:16px/1.76 var(--sans);color:#334c40;margin:0 0 14px;white-space:pre-line;overflow-wrap:anywhere;max-width:68ch}
+.lesson-section .related-links{margin-top:13px}
+.reader .quiz-intro{font-size:14px;line-height:1.55;color:#6b8273;margin:0 0 14px}
+.quiz-attempt{padding:16px;background:#e8ebdc;border-color:#b3c4b1}
+.quiz-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#597567;border-bottom:1px solid #c1ccba;padding-bottom:11px}
+.quiz-counter{font:11px var(--mono);letter-spacing:.07em;color:#527060}
+.quiz-result{font:12px var(--mono);font-variant-numeric:tabular-nums}
+.quiz-nav{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0 18px}
+.quiz-dot{width:34px;height:34px;border:1px solid #aebfae;font:12px var(--mono);color:#526a5c;border-radius:4px}
+.quiz-dot[aria-current="step"]{outline:2px solid #375d50;outline-offset:2px}
+.quiz-dot.correct{background:#d0dfc7;border-color:#80a279;color:#325743}
+.quiz-dot.incorrect{background:#eddbca;border-color:#bf9580;color:#7a4938}
+.quiz-dot:hover{background:#cdddc8}
+.quiz-question{font:23px/1.28 var(--serif);font-weight:400;margin:14px 0 18px;color:#294639}
+.quiz-attempt .quiz-choice{display:grid;grid-template-columns:16px 1fr 16px;align-items:start;gap:9px;padding:12px 12px;line-height:1.45;font-size:15px;min-height:44px}
+.quiz-attempt .quiz-choice:disabled{opacity:1;cursor:default}
+.quiz-attempt .quiz-choice:disabled:not(.correct):not(.incorrect){opacity:.7}
+.choice-state{font-size:17px;font-weight:600;line-height:1.2}
+.quiz-attempt .quiz-feedback{padding:13px 15px;border-left:3px solid #8da78f;background:#dce7d4;margin:16px 0 10px;color:#3b5a48}
+.quiz-attempt .quiz-feedback.feedback-incorrect{border-left-color:#b78971;background:#eee1d4;color:#684f3e}
+.quiz-feedback p{margin:7px 0 0;font:14px/1.6 var(--sans);white-space:pre-line}
+.quiz-citation a,.official-checks a{color:#285c4c;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.quiz-feedback .quiz-citation{color:#5b786a;font:12px/1.5 var(--sans)}
+.quiz-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;margin-top:16px;border-top:1px solid #c1ccba;padding-top:12px}
+.quiz-retry,.quiz-prev,.quiz-next{font-size:12px;padding:10px 9px;border-radius:3px;border:1px solid #a4baa8;color:#365b4b;min-height:38px}
+.quiz-retry{margin-right:auto;border-color:transparent;text-decoration:underline;text-underline-offset:3px}
+.quiz-next{background:#315c4d;color:#f5f2e3;border-color:#315c4d}
+.quiz-prev:hover,.quiz-retry:hover{background:#d6e0ce}
+.quiz-next:not(:disabled):hover{background:#436e5c}
+.quiz-completed{display:grid;grid-template-columns:26px minmax(0,1fr);gap:4px 10px;margin-top:18px;padding:15px;background:#d6e5cb;border:1px solid #91ae8c;border-radius:3px;color:#355b45}
+.completed-icon{font-size:24px;line-height:1;grid-row:span 2;color:#638660}
+.quiz-completed strong{font:18px/1.3 var(--serif);font-weight:600}
+.quiz-completed p{font-size:13px;line-height:1.5;margin:0}
+.official-checks{display:grid;gap:10px}
+.official-checks a{display:block;padding:13px 15px;border:1px solid #b0c1ae;border-radius:3px;background:#e0e9da;font:15px/1.4 var(--sans)}
+.official-checks a:hover{background:#d2e0cc}
+@media(max-width:660px){.lesson-paragraph{font-size:16px;line-height:1.7}.subsection-heading h4{font-size:22px}.quiz-attempt{padding:13px}.quiz-question{font-size:21px}.quiz-controls{gap:5px}.quiz-retry,.quiz-prev,.quiz-next{font-size:11px;padding:9px 6px}}
